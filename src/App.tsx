@@ -38,7 +38,9 @@ function typeLabel(channel: Channel): string {
 function readSelection(): string {
   try {
     const value = localStorage.getItem(LAST_SELECTION_KEY);
-    return value === "playback-lab" || channels.some((channel) => channel.id === value) ? value : "playback-lab";
+    return value && (value === "playback-lab" || channels.some((channel) => channel.id === value))
+      ? value
+      : "playback-lab";
   } catch {
     return "playback-lab";
   }

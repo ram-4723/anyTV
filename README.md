@@ -1,6 +1,6 @@
 # AnyTV
 
-AnyTV is a responsive Live TV catalogue with one shared in-page HLS player and a black-and-gold theme built around the supplied Golden TV Play logo. Channel lists and playback selection use direct HLS URLs from the supplied 17-channel and 29-channel packs.
+AnyTV is a responsive Live TV catalogue with one shared in-page HLS player and a black-and-gold theme built around the supplied Golden TV Play logo. Channel lists and playback selection use direct HLS URLs from the supplied 17-channel, 29-channel, and 74-channel packs.
 
 ## Run locally
 
@@ -18,11 +18,11 @@ npm test
 npm run build
 ```
 
-The build regenerates the runtime catalogue from the two source JSON files. It stops with an error if either file is missing, the source schema/counts are invalid, an HLS URL is invalid, or the combined unique record count is not 46.
+The build regenerates the runtime catalogue from the three source JSON files. It stops with an error if a file is missing, a source schema/count is invalid, an HLS URL is invalid, or the combined unique record count is not 120.
 
 ## Live TV
 
-- The same 46 direct HLS channels appear on desktop, Favorites, and TV Mode.
+- The same 120 direct HLS channels appear on desktop, Favorites, and TV Mode.
 - Selecting a channel replaces the current source in the shared in-page player. The old media and audio are stopped on every switch.
 - The player prefers native HLS and lazy-loads HLS.js only when native HLS is unavailable and HLS.js is supported.
 - Playback starts automatically when allowed. The player shows **Play** when browser autoplay is blocked and **Retry** when playback fails.
@@ -37,12 +37,13 @@ The source-of-truth files are copied into `src/data/sources/`:
 
 - `anytv-direct-channels.json` — 17-channel pack
 - `anytv-expansion.json` — 29-channel expansion
+- `anytv-wide-new-channels.json` — 74-channel Tamil-first add-on
 
 `npm run build-live-catalogue` regenerates `src/data/live-channels.json` and `src/data/live-channel-aliases.json`. Aliases migrate matching older favorite and selection IDs to the canonical IDs in these packs. The old catalogue is read only by the build-time alias generator; it is not bundled or used for playback.
 
 ## Verification
 
-`npm test` validates both pack counts and record fields, all 46 HTTPS `.m3u8` URLs, unique IDs and URLs, migration aliases, and shared-player routing from desktop and TV views.
+`npm test` validates all three pack counts and record fields, all 120 HTTPS `.m3u8` URLs, unique IDs and URLs, migration aliases, and shared-player routing from desktop and TV views. The add-on archive reports manifest/sample checks, not verified end-to-end playback; its 74 feeds have not been individually playback-tested from this app.
 
 Browser verification from `http://localhost:5173/` checked all 46 desktop channel tiles and all 46 TV Mode tiles against the shared player’s selected ID and source URL. Keyboard arrow focus, Escape back navigation and focus return were also checked.
 

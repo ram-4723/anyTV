@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const directPath = path.join(root, "src/data/sources/anytv-direct-channels.json");
 const expansionPath = path.join(root, "src/data/sources/anytv-expansion.json");
+const tamilFirstPath = path.join(root, "src/data/sources/anytv-wide-new-channels.json");
 const outputPath = path.join(root, "src/data/live-channels.json");
 const aliasPath = path.join(root, "src/data/live-channel-aliases.json");
 
@@ -69,7 +70,7 @@ function validateEntry(source, origin) {
   if (typeof source.name !== "string" || !source.name.trim()) throw new Error(`${origin}/${source.id}: missing channel name.`);
   if (typeof source.language !== "string" || !source.language.trim()) throw new Error(`${origin}/${source.id}: missing language.`);
   if (typeof source.category !== "string" || !source.category.trim()) throw new Error(`${origin}/${source.id}: missing category.`);
-  for (const field of ["art", "technicalStatus", "test", "testOrigin", "playbackOnUserDevice", "publicReusePermission"]) {
+  for (const field of ["art", "technicalStatus", "test", "testOrigin", "browserPlayback", "playbackOnUserDevice", "publicReusePermission"]) {
     if (source[field] !== undefined && source[field] !== null && typeof source[field] !== "string") {
       throw new Error(`${origin}/${source.id}: ${field} must be a string when present.`);
     }
@@ -95,6 +96,7 @@ function validateEntry(source, origin) {
 
 const directSources = await readSource(directPath, "17-channel direct pack", 17);
 const expansionSources = await readSource(expansionPath, "29-channel expansion", 29);
+const tamilFirstSources = await readSource(tamilFirstPath, "74-channel Tamil-first add-on", 74);
 const seenIds = new Map();
 const seenUrls = new Map();
 const seenNames = new Map();
@@ -103,6 +105,7 @@ const records = [];
 for (const [origin, source] of [
   ...directSources.map((item) => ["direct-17", item]),
   ...expansionSources.map((item) => ["expansion-29", item]),
+  ...tamilFirstSources.map((item) => ["tamil-first-74", item]),
 ]) {
   const url = validateEntry(source, origin);
   const nameKey = normalizedName(source.name);
@@ -143,7 +146,7 @@ for (const [origin, source] of [
   seenNames.set(nameKey, record);
 }
 
-if (records.length !== 46) throw new Error(`Expected 46 unique direct HLS records after deduplication; found ${records.length}.`);
+if (records.length !== 120) throw new Error(`Expected 120 unique direct HLS records after deduplication; found ${records.length}.`);
 
 const aliases = {};
 const legacyPath = path.join(root, "src/data/channels.json");

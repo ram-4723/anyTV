@@ -8,15 +8,18 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const json = (name) => readFile(path.join(root, name), "utf8").then(JSON.parse);
 const source17 = await json("src/data/sources/anytv-direct-channels.json");
 const source29 = await json("src/data/sources/anytv-expansion.json");
+const source74 = await json("src/data/sources/anytv-wide-new-channels.json");
 const channels = await json("src/data/live-channels.json");
 const aliases = await json("src/data/live-channel-aliases.json");
 
-test("both named source packs are present and contain the declared direct-HLS records", () => {
+test("all three source packs are present and contain the declared direct-HLS records", () => {
   assert.equal(source17.schemaVersion, 1);
   assert.equal(source29.schemaVersion, 1);
+  assert.equal(source74.schemaVersion, 1);
   assert.equal(source17.sources.length, 17);
   assert.equal(source29.sources.length, 29);
-  for (const entry of [...source17.sources, ...source29.sources]) {
+  assert.equal(source74.sources.length, 74);
+  for (const entry of [...source17.sources, ...source29.sources, ...source74.sources]) {
     assert.equal(entry.kind, "direct-hls");
     assert.ok(entry.id && entry.name && entry.language && entry.category);
     const url = new URL(entry.url);
@@ -26,12 +29,13 @@ test("both named source packs are present and contain the declared direct-HLS re
   }
 });
 
-test("the runtime catalogue contains 46 unique direct HLS records from both packs", () => {
-  assert.equal(channels.length, 46);
+test("the runtime catalogue contains 120 unique direct HLS records from all packs", () => {
+  assert.equal(channels.length, 120);
   assert.equal(channels.filter((channel) => channel.sourcePack === "direct-17").length, 17);
   assert.equal(channels.filter((channel) => channel.sourcePack === "expansion-29").length, 29);
-  assert.equal(new Set(channels.map((channel) => channel.id)).size, 46);
-  assert.equal(new Set(channels.map((channel) => channel.watchUrl)).size, 46);
+  assert.equal(channels.filter((channel) => channel.sourcePack === "tamil-first-74").length, 74);
+  assert.equal(new Set(channels.map((channel) => channel.id)).size, 120);
+  assert.equal(new Set(channels.map((channel) => channel.watchUrl)).size, 120);
   for (const channel of channels) {
     assert.equal(channel.type, "direct-hls");
     assert.equal(channel.directHls, true);

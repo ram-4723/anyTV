@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "timezone": "Asia/Kolkata",
+  "previewAt": "2026-12-15T12:31:00Z",
+  "channels": [
+    {
+      "id": "anytv-demo",
+      "name": "AnyTV Demo Channel",
+      "cover": "assets/posters/demo-channel.svg",
+      "description": "Works offline. All programme times are demonstration examples.",
+      "slots": [
+        {"id":"tue-picture","weekdays":[2],"startLocal":"18:00","durationMinutes":5,"title":"Picture Check · 720p","mediaId":"lab-mp4"},
+        {"id":"tue-adaptive","weekdays":[2],"startLocal":"18:05","durationMinutes":5,"title":"Adaptive Playback Lab","mediaId":"lab-hls"},
+        {"id":"tue-replay","weekdays":[2],"startLocal":"18:20","durationMinutes":5,"title":"Picture Check Replay","mediaId":"lab-mp4"},
+        {"id":"sun-picture","weekdays":[7],"startLocal":"23:45","durationMinutes":15,"title":"Sunday Picture Check","mediaId":"lab-mp4"}
+      ]
+    },
+    {
+      "id": "tamil-family",
+      "name": "Tamil Family TV",
+      "cover": "assets/posters/tamil-family.svg",
+      "description": "An example personal schedule, not the broadcasters' channel timetable.",
+      "slots": [
+        {"id":"family-cartoons","weekdays":[2,6],"startLocal":"17:00","durationMinutes":30,"title":"Tamil Cartoons","mediaId":"tamil-cartoon"},
+        {"id":"family-news","weekdays":[2,6],"startLocal":"19:00","durationMinutes":30,"title":"Tamil News Picks","mediaId":"tamil-news"},
+        {"id":"family-picture","weekdays":[2,6],"startLocal":"20:00","durationMinutes":10,"title":"Evening Playback Lab","mediaId":"lab-mp4"}
+      ]
+    }
+  ],
+  "media": [
+    {"id":"lab-mp4","kind":"local-mp4","url":"/demo/offline-720p.mp4","label":"Local 720p test video"},
+    {"id":"lab-hls","kind":"trusted-hls","url":"/demo/hls/master.m3u8","label":"Local adaptive HLS test video"},
+    {"id":"tamil-cartoon","kind":"catalogue-link","catalogueId":"green-gold","label":"Green Gold Tamil · On demand"},
+    {"id":"tamil-news","kind":"catalogue-link","catalogueId":"thanthi","label":"Thanthi TV · Official source"}
+  ]
+}

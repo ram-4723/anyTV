@@ -2,13 +2,17 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import channelData from "./data/channels.json";
 import { OfficialSource } from "./components/OfficialSource";
 import { PlaybackLab } from "./components/PlaybackLab";
+import { ChannelEditor } from "./components/ChannelEditor";
+import { TVMode } from "./components/TVMode";
 import type { Category, Channel, Language } from "./types";
+import { DEMO_CHANNELS, readCustomChannels, writeCustomChannels, type ProgrammeChannel } from "./tv/schedule";
 
 const channels = channelData as Channel[];
 const categories: Array<"All" | Category> = ["All", "News", "Cartoons", "Sports", "Infotainment", "Movies"];
 const languages: Array<"All" | Language> = ["All", "Tamil", "Hindi", "English", "Multiple"];
 const FAVORITES_KEY = "anytv:favorites:v1";
 const LAST_SELECTION_KEY = "anytv:last-selection:v1";
+const SCHEDULES_KEY = "anytv:channel-schedules:v1";
 
 function readFavorites(): string[] {
   try {
@@ -54,7 +58,10 @@ function App() {
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [favorites, setFavorites] = useState<string[]>(readFavorites);
   const [selection, setSelection] = useState(readSelection);
+  const [mode, setMode] = useState<"desktop" | "tv">("desktop");
+  const [customChannels, setCustomChannels] = useState<ProgrammeChannel[]>(readCustomChannels);
   const searchRef = useRef<HTMLInputElement>(null);
+  const schedules = useMemo(() => [...DEMO_CHANNELS, ...customChannels], [customChannels]);
 
   useEffect(() => {
     try { localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites)); } catch { /* Storage may be disabled. */ }
@@ -63,6 +70,8 @@ function App() {
   useEffect(() => {
     try { localStorage.setItem(LAST_SELECTION_KEY, selection); } catch { /* Storage may be disabled. */ }
   }, [selection]);
+
+  useEffect(() => writeCustomChannels(customChannels), [customChannels]);
 
   useEffect(() => {
     function handleShortcut(event: KeyboardEvent) {
@@ -104,7 +113,23 @@ function App() {
     setSearch(""); setCategory("All"); setLanguage("All"); setFreeOnly(false); setFavoritesOnly(false);
   }
 
+  function saveCustomChannel(channel: ProgrammeChannel) {
+    setCustomChannels((current) => {
+      const next = current.some((item) => item.id === channel.id)
+        ? current.map((item) => item.id === channel.id ? channel : item)
+        : [...current, channel];
+      try { localStorage.setItem(SCHEDULES_KEY, JSON.stringify({ version: 1, channels: next })); } catch { /* Keep the session state if storage is unavailable. */ }
+      return next;
+    });
+  }
+
+  function deleteCustomChannel(id: string) {
+    setCustomChannels((current) => current.filter((channel) => channel.id !== id));
+  }
+
   return (
+    <>
+    {mode === "tv" ? <TVMode catalogue={channels} schedules={schedules} favorites={favorites} onToggleFavorite={toggleFavorite} onExit={() => setMode("desktop")} onBrowseDesktop={() => setMode("desktop")} /> :
     <div className="app-shell">
       <header className="topbar">
         <a className="brand" href="#top" aria-label="AnyTV home">
@@ -120,6 +145,7 @@ function App() {
           <button className={`nav-favorite ${favoritesOnly ? "active" : ""}`} type="button" onClick={() => setFavoritesOnly((value) => !value)} aria-pressed={favoritesOnly}>
             <img src="/icons/star.svg" alt="" /> Favorites <span>{favorites.length}</span>
           </button>
+          <button className="tv-launch" type="button" onClick={() => setMode("tv")}><img src="/icons/tv.svg" alt="" /> TV Mode</button>
         </div>
       </header>
 
@@ -193,10 +219,13 @@ function App() {
           )}
         </section>
 
+        <ChannelEditor catalogue={channels} channels={schedules} onSave={saveCustomChannel} onDelete={deleteCustomChannel} />
+
         <section className="honesty-strip"><span className="honesty-mark">✓</span><div><strong>Watch with context</strong><p>Live candidates are links, not confirmed streams. AnyTV doesn’t host TV video or promise that a provider allows embedding.</p></div><a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer">About official playback <span aria-hidden="true">↗</span></a></section>
       </main>
       <footer className="footer"><span>ANYTV <i>•</i> LOCAL DEMO</span><span>Made for official sources, replays and a little channel surfing.</span></footer>
-    </div>
+    </div>}
+    </>
   );
 }
 

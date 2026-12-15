@@ -23,6 +23,10 @@ Vite binds to `localhost`; it does not expose the development server to your net
 
 - Responsive channel guide with category, language, search, free-online and favorites filters.
 - Versioned, guarded localStorage for favorites and the last selected channel. No account or personal information is collected.
+- TV Mode with a couch-sized home, Watch Now, TV Guide, Favourites, visible exit controls, arrow-key movement, Escape/Back navigation and focus restoration.
+- Asia/Kolkata weekly guide with Now/Next, an explicitly labelled frozen Demo clock, empty schedule gaps and next-week rollover.
+- Two starter personal schedules: AnyTV Demo Channel and Tamil Family TV. Their programme times are examples, not broadcaster listings.
+- Desktop channel editor for personal channels and recurring programmes, with cover choices, catalogue items, overlap checks, midnight validation, edit/delete confirmation and versioned local storage.
 - Official source links for live candidates and providers that do not have a verified embeddable video.
 - Local Playback Lab with a fixed 720p MP4 and adaptive 360p/480p/720p HLS sample. The sample is synthetic and is not a TV broadcast.
 - A safe quality menu for known HLS levels. It uses an enforced 720p cap only when the manifest levels have known, ascending heights; otherwise it leaves quality to the source/browser.
@@ -35,4 +39,16 @@ AnyTV does not host or relay broadcaster streams. The app contains only the synt
 
 ## Verification status
 
-This first project pass has not yet been run or tested in a browser. Official provider playback, YouTube embeds, mobile layout on physical devices and the build command still need local verification. No test suite is included in this pass.
+`npm run build` passes after the TV Mode upgrade. Vite reports that the optional HLS player chunk is larger than 500 kB; this is a bundle-size warning, not a build failure. The upgrade has not been exercised on a real TV, a phone, or an Indian provider network. Official provider availability and playback remain controlled by each source. There is no automated test suite in this project.
+
+## 90-second walkthrough
+
+1. Run `npm run dev` and open the localhost address printed by Vite.
+2. Choose **TV Mode**. The home screen has Watch Now, TV Guide and Favourites.
+3. Open **TV Guide**. It starts with the labelled Demo clock at the sample schedule's preview time. “Now” and “Next” describe your viewing plan; they are not live listings.
+4. Play the AnyTV local demo, then use **Back** or Escape to return to the guide. Catalogue items open their official provider page only after you choose them.
+5. Exit TV Mode, then use **Create your own TV channel** to add a personal channel and weekly programme. Refreshing the page keeps it in this browser.
+
+## Data and device limits
+
+Schedules and custom channels stay in local browser storage; they do not sync to GitHub, Vercel, or other devices. The Demo clock is a fixed preview and never changes the device clock. Arrow-key handling is implemented for app controls, while Tab and Shift+Tab remain available. Keyboard behavior and focus return have not been checked in a browser automation run or on a television remote. Public provider playback may vary by region, network, account, and provider policy.

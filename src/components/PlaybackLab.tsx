@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { VideoPlayer } from "./VideoPlayer";
 
-export function PlaybackLab() {
-  const [source, setSource] = useState<"mp4" | "hls">("mp4");
+export function PlaybackLab({ initialSource = "mp4" }: { initialSource?: "mp4" | "hls" }) {
+  const [source, setSource] = useState<"mp4" | "hls">(initialSource);
   return (
     <div className="playback-lab">
       <div className="lab-switch" aria-label="Choose demo source">

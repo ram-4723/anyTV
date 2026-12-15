@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import channelData from "./data/channels.json";
 import { OfficialSource } from "./components/OfficialSource";
 import { PlaybackLab } from "./components/PlaybackLab";
@@ -32,6 +33,7 @@ function accessLabel(channel: Channel): string {
 }
 
 function typeLabel(channel: Channel): string {
+  if (channel.directHls) return "Direct HLS · unverified";
   if (channel.type === "live-candidate") return "Live candidate";
   if (channel.type === "replay") return "Replay";
   if (channel.type === "on-demand") return "On demand";
@@ -97,6 +99,29 @@ function App() {
     });
   }, [search, category, language, freeOnly, favoritesOnly, favorites]);
 
+  useEffect(() => {
+    if (mode !== "desktop" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const grid = document.querySelector<HTMLElement>(".channel-grid");
+    if (!grid) return;
+    let cancelled = false;
+    let animationContext: { revert: () => void } | undefined;
+    void Promise.all([import("gsap"), import("gsap/ScrollTrigger")]).then(([gsapModule, scrollTriggerModule]) => {
+      if (cancelled) return;
+      const gsap = gsapModule.gsap;
+      gsap.registerPlugin(scrollTriggerModule.ScrollTrigger);
+      animationContext = gsap.context(() => {
+        gsap.fromTo(grid.querySelectorAll(".channel-card"),
+          { y: 18, autoAlpha: 0 },
+          { y: 0, autoAlpha: 1, duration: 0.42, stagger: 0.045, ease: "power2.out", clearProps: "opacity,visibility,transform",
+            scrollTrigger: { trigger: grid, start: "top 88%", once: true } },
+        );
+      }, grid);
+    }).catch(() => {
+      // The guide still works if a browser blocks optional animation modules.
+    });
+    return () => { cancelled = true; animationContext?.revert(); };
+  }, [mode, filteredChannels.length]);
+
   function toggleFavorite(id: string) {
     setFavorites((current) => current.includes(id) ? current.filter((favorite) => favorite !== id) : [...current, id]);
   }
@@ -127,9 +152,19 @@ function App() {
     setCustomChannels((current) => current.filter((channel) => channel.id !== id));
   }
 
+  function changeMode(next: "desktop" | "tv") {
+    if (next === mode) return;
+    const transitionDocument = document as Document & { startViewTransition?: (update: () => void) => unknown };
+    if (transitionDocument.startViewTransition && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      transitionDocument.startViewTransition(() => flushSync(() => setMode(next)));
+    } else {
+      setMode(next);
+    }
+  }
+
   return (
     <>
-    {mode === "tv" ? <TVMode catalogue={channels} schedules={schedules} favorites={favorites} onToggleFavorite={toggleFavorite} onExit={() => setMode("desktop")} onBrowseDesktop={() => setMode("desktop")} /> :
+    {mode === "tv" ? <TVMode catalogue={channels} schedules={schedules} favorites={favorites} onToggleFavorite={toggleFavorite} onExit={() => changeMode("desktop")} onBrowseDesktop={() => changeMode("desktop")} /> :
     <div className="app-shell">
       <header className="topbar">
         <a className="brand" href="#top" aria-label="AnyTV home">
@@ -145,7 +180,7 @@ function App() {
           <button className={`nav-favorite ${favoritesOnly ? "active" : ""}`} type="button" onClick={() => setFavoritesOnly((value) => !value)} aria-pressed={favoritesOnly}>
             <img src="/icons/star.svg" alt="" /> Favorites <span>{favorites.length}</span>
           </button>
-          <button className="tv-launch" type="button" onClick={() => setMode("tv")}><img src="/icons/tv.svg" alt="" /> TV Mode</button>
+          <button className="tv-launch" type="button" onClick={() => changeMode("tv")}><img src="/icons/tv.svg" alt="" /> TV Mode</button>
         </div>
       </header>
 

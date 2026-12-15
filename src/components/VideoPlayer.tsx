@@ -12,7 +12,9 @@ function safe720Cap(levels: HlsLevel[]): number | null {
   return eligible.length ? Math.max(...eligible) : null;
 }
 
-export function VideoPlayer({ source }: { source: Source }) {
+type VideoPlayerProps = { source: Source; hlsUrl?: string };
+
+export function VideoPlayer({ source, hlsUrl }: VideoPlayerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const hlsRef = useRef<Hls | null>(null);
   const [quality, setQuality] = useState("720p demo");
@@ -33,7 +35,8 @@ export function VideoPlayer({ source }: { source: Source }) {
     setLevels([]);
     setCap(null);
     setActualQuality("");
-    setStatus(source === "mp4" ? "Offline demo" : "Loading adaptive playlist…");
+    setStatus(source === "mp4" ? "Offline demo" : hlsUrl ? "Connecting to direct HLS feed…" : "Loading adaptive playlist…");
+    setQuality(source === "mp4" ? "720p fixed" : hlsUrl ? "Auto (provider controlled)" : "Adaptive demo");
 
     if (source === "mp4") {
       video.src = "/demo/offline-720p.mp4";
@@ -46,12 +49,12 @@ export function VideoPlayer({ source }: { source: Source }) {
           if (HlsConstructor.isSupported()) {
             hls = new HlsConstructor({ startLevel: -1, capLevelToPlayerSize: false });
             hlsRef.current = hls;
-            hls.loadSource("/demo/hls/master.m3u8");
+            hls.loadSource(hlsUrl || "/demo/hls/master.m3u8");
             hls.attachMedia(video);
             hls.on(HlsConstructor.Events.MANIFEST_PARSED, () => {
               if (cancelled || !hls) return;
               const available = hls.levels.map((level) => ({ height: level.height, bitrate: level.bitrate }));
-              const safeCap = safe720Cap(available);
+              const safeCap = hlsUrl ? null : safe720Cap(available);
               setLevels(available);
               setCap(safeCap);
               if (safeCap !== null) hls.autoLevelCapping = safeCap;
@@ -72,19 +75,19 @@ export function VideoPlayer({ source }: { source: Source }) {
             hls.on(HlsConstructor.Events.ERROR, (_event, data) => {
               if (cancelled || !data.fatal) return;
               setStatus("Playback unavailable");
-              setError("The local HLS sample could not load in this browser.");
+              setError(hlsUrl ? "The direct feed could not play here. Try the playlist link below." : "The local HLS sample could not load in this browser.");
             });
           } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
-            video.src = "/demo/hls/master.m3u8";
+            video.src = hlsUrl || "/demo/hls/master.m3u8";
             setQuality("Provider auto");
-            setStatus("Native HLS · provider controlled");
+            setStatus(hlsUrl ? "Direct HLS · provider controlled" : "Native HLS · provider controlled");
           } else {
-            setError("HLS is not supported here. Choose the Offline 720p sample instead.");
+            setError(hlsUrl ? "This browser cannot play HLS. Try the direct playlist link below." : "HLS is not supported here. Choose the Offline 720p sample instead.");
             setStatus("Unsupported browser");
           }
         } catch {
           if (!cancelled) {
-            setError("The adaptive player could not be loaded. Try the offline MP4 sample.");
+            setError(hlsUrl ? "The direct feed could not be loaded. Try the playlist link below." : "The adaptive player could not be loaded. Try the offline MP4 sample.");
             setStatus("Playback unavailable");
           }
         }
@@ -99,7 +102,7 @@ export function VideoPlayer({ source }: { source: Source }) {
       video.removeAttribute("src");
       video.load();
     };
-  }, [source, retry]);
+  }, [source, hlsUrl, retry]);
 
   function selectQuality(value: string) {
     const hls = hlsRef.current;
@@ -140,7 +143,7 @@ export function VideoPlayer({ source }: { source: Source }) {
         onWaiting={() => setStatus("Buffering…")}
         onError={() => {
           setStatus("Playback unavailable");
-          setError("This browser could not play the selected local sample.");
+          setError(hlsUrl ? "The feed is unavailable in this browser or network. Try the direct playlist link below." : "This browser could not play the selected local sample.");
         }}
         aria-label={source === "mp4" ? "Offline 720p playback sample" : "Adaptive HLS playback sample"}
       />

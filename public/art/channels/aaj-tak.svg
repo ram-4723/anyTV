@@ -1,1 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Aaj Tak"><rect width="640" height="360" rx="28" fill="#101A2B"/><circle cx="570" cy="38" r="148" fill="#3157BA"/><circle cx="570" cy="38" r="96" fill="none" stroke="#65E4FF" opacity=".6"/><path d="M41 45h32v23H41z M48 75h18" fill="none" stroke="#65E4FF" stroke-width="3"/><text x="41" y="239" fill="#f4f7ff" font-family="system-ui,sans-serif" font-weight="750" font-size="42">Aaj Tak</text><text x="41" y="291" fill="#65E4FF" font-family="system-ui,sans-serif" font-size="20" letter-spacing="2">NEWS  /  HINDI</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Aaj Tak">
+ <rect width="640" height="360" rx="24" fill="#101c2e"/>
+ <circle cx="560" cy="40" r="150" fill="#EEC973" opacity=".18"/>
+ <circle cx="560" cy="40" r="96" fill="none" stroke="#EEC973" stroke-width="2" opacity=".55"/>
+ <rect x="40" y="40" width="112" height="38" rx="9" fill="#EEC973"/>
+ <text x="60" y="67" font-size="22" font-family="system-ui,sans-serif" font-weight="800" fill="#081222">AnyTV</text>
+ <text x="40" y="233" font-size="45" font-family="system-ui,sans-serif" font-weight="770" fill="#f4f7ff">Aaj Tak</text>
+ <text x="40" y="285" font-size="19" font-family="system-ui,sans-serif" font-weight="640" fill="#EEC973">HINDI  /  NEWS</text>
+ </svg>

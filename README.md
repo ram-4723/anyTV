@@ -28,6 +28,7 @@ Vite binds to `localhost`; it does not expose the development server to your net
 - Two starter personal schedules: AnyTV Demo Channel and Tamil Family TV. Their programme times are examples, not broadcaster listings.
 - Desktop channel editor for personal channels and recurring programmes, with cover choices, catalogue items, overlap checks, midnight validation, edit/delete confirmation and versioned local storage.
 - Official source links for live candidates and providers that do not have a verified embeddable video.
+- 46 direct HLS entries from the supplied Complete Direct TV packs, with in-browser playback attempts through HLS.js/native HLS where supported.
 - Local Playback Lab with a fixed 720p MP4 and adaptive 360p/480p/720p HLS sample. The sample is synthetic and is not a TV broadcast.
 - A safe quality menu for known HLS levels. It uses an enforced 720p cap only when the manifest levels have known, ascending heights; otherwise it leaves quality to the source/browser.
 
@@ -40,6 +41,12 @@ AnyTV does not host or relay broadcaster streams. The app contains only the synt
 ## Verification status
 
 `npm run build` passes after the TV Mode upgrade. Vite reports that the optional HLS player chunk is larger than 500 kB; this is a bundle-size warning, not a build failure. The upgrade has not been exercised on a real TV, a phone, or an Indian provider network. Official provider availability and playback remain controlled by each source. There is no automated test suite in this project.
+
+## UI motion and direct feeds
+
+The interface uses Motion for TV screen transitions and the hero entrance, GSAP ScrollTrigger for the channel-card reveal, Tailwind CSS v4 utilities alongside the existing component styles, and the browser View Transitions API when supported. Native page scrolling remains in place so keyboard and remote navigation keeps working. Reduced-motion preferences disable these transitions.
+
+The 46 direct HLS URLs came from the supplied `AnyTV-Complete-Direct-TV-Pack.zip` and `AnyTV-Direct-HLS-Expansion.zip`. The packs report technical playlist checks, but device/region playback and reuse permission were not verified. AnyTV requests streams from each browser directly; it does not proxy or host them. Confirm permission before publishing a public copy of the feed list. Use the **Open direct playlist** fallback if the browser cannot play a provider feed.
 
 ## 90-second walkthrough
 

@@ -19,4 +19,9 @@ export interface Channel {
   note: string;
   candidateTitle?: string;
   candidateCheck?: string;
+  directHls?: boolean;
+  technicalStatus?: string;
+  checkedOn?: string;
+  publicReusePermission?: string;
+  playbackOnUserDevice?: string;
 }

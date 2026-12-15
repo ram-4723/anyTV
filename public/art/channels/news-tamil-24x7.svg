@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="News Tamil 24x7">
+ <rect width="640" height="360" rx="24" fill="#101c2e"/>
+ <circle cx="560" cy="40" r="150" fill="#FFAF80" opacity=".18"/>
+ <circle cx="560" cy="40" r="96" fill="none" stroke="#FFAF80" stroke-width="2" opacity=".55"/>
+ <rect x="40" y="40" width="112" height="38" rx="9" fill="#FFAF80"/>
+ <text x="60" y="67" font-size="22" font-family="system-ui,sans-serif" font-weight="800" fill="#081222">AnyTV</text>
+ <text x="40" y="233" font-size="45" font-family="system-ui,sans-serif" font-weight="770" fill="#f4f7ff">News Tamil 24x7</text>
+ <text x="40" y="285" font-size="19" font-family="system-ui,sans-serif" font-weight="640" fill="#FFAF80">TAMIL  /  NEWS</text>
+ </svg>

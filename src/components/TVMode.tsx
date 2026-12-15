@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { Channel } from "../types";
 import { OfficialSource } from "./OfficialSource";
 import { PlaybackLab } from "./PlaybackLab";
@@ -24,6 +25,7 @@ const viewTitles: Record<TVView, string> = {
 };
 
 export function TVMode({ catalogue, schedules, favorites, onToggleFavorite, onExit, onBrowseDesktop }: Props) {
+  const reduceMotion = useReducedMotion();
   const [view, setView] = useState<TVView>("home");
   const [returnView, setReturnView] = useState<TVView>("home");
   const [target, setTarget] = useState<Target>({ channel: null, slot: null, mediaId: "lab-mp4", title: "AnyTV Picture Check" });
@@ -137,18 +139,20 @@ export function TVMode({ catalogue, schedules, favorites, onToggleFavorite, onEx
   const selectedSource = catalogue.find((channel) => channel.id === target.mediaId) || null;
 
   return (
-    <div className="tv-experience" data-mode="tv">
+    <div className="tv-experience isolate min-h-screen antialiased" data-mode="tv">
       <header className="tv-topbar">
         <a className="tv-brand" href="#tv-home" onClick={(event) => { event.preventDefault(); navigate("home"); }} aria-label="AnyTV TV home">
           <img src="/icons/tv.svg" alt="" /><span><strong>AnyTV</strong><small>TV MODE</small></span>
         </a>
         <div className="tv-top-actions">
-          <button className="tv-mode-link" type="button" onClick={onBrowseDesktop}>Desktop guide</button>
+          <button className="tv-mode-link transition-colors hover:border-cyan-200/70 hover:text-cyan-100" type="button" onClick={onBrowseDesktop}>Desktop guide</button>
           <button className="tv-exit" type="button" data-tv-focus="true" data-tv-id="exit-tv" onClick={onExit}>Exit TV Mode</button>
         </div>
       </header>
 
       <main className="tv-main" id="tv-home" aria-live="off">
+        <AnimatePresence mode="wait" initial={false}>
+        <motion.div key={view} className="tv-screen-content" initial={{ opacity: 0, y: reduceMotion ? 0 : 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduceMotion ? 0 : -8 }} transition={{ duration: reduceMotion ? 0 : 0.24, ease: "easeOut" }}>
         <div className="tv-screen-heading"><div><p className="tv-eyebrow">ANYTV · PERSONAL GUIDE</p><h1 ref={pageTitle} tabIndex={-1}>{viewTitles[view]}</h1></div>
           {view !== "home" && <button className="tv-back" type="button" data-tv-focus="true" data-tv-id="tv-back" onClick={() => {
             if (view === "watch") { restoreFocus.current = playbackOrigin.current; setView(returnView); }
@@ -165,12 +169,14 @@ export function TVMode({ catalogue, schedules, favorites, onToggleFavorite, onEx
                 <button className="tv-secondary" type="button" data-tv-focus="true" data-tv-id="home-guide" onClick={() => navigate("guide")}>Open TV Guide <span aria-hidden="true">→</span></button>
               </div>
             </div>
-            <div className="tv-hero-art" aria-hidden="true"><img src="/art/posters/demo-channel.svg" alt="" /></div>
+            <motion.div className="tv-hero-art" aria-hidden="true" initial={{ opacity: 0, scale: reduceMotion ? 1 : 0.94, rotate: reduceMotion ? 0 : -3 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ duration: reduceMotion ? 0 : 0.7, ease: "easeOut" }}>
+              <div className="tv-screen-visual"><span className="tv-screen-orbit" /><span className="tv-screen-play">▶</span><span className="tv-screen-bars"><i /><i /><i /></span><span className="tv-screen-chip">ANYTV · YOUR GUIDE</span></div>
+            </motion.div>
           </section>
           <section className="tv-destinations" aria-label="TV destinations">
-            <button type="button" data-tv-focus="true" data-tv-id="destination-watch" onClick={() => playNow("destination-watch")}><span className="tv-destination-icon"><img src="/icons/play.svg" alt="" /></span><span><strong>Watch Now</strong><small>Start the current programme or local demo</small></span><b aria-hidden="true">↗</b></button>
-            <button type="button" data-tv-focus="true" data-tv-id="destination-guide" onClick={() => navigate("guide")}><span className="tv-destination-icon"><img src="/icons/radio.svg" alt="" /></span><span><strong>TV Guide</strong><small>See what’s on and what comes next</small></span><b aria-hidden="true">→</b></button>
-            <button type="button" data-tv-focus="true" data-tv-id="destination-favourites" onClick={() => navigate("favourites")}><span className="tv-destination-icon"><img src="/icons/star.svg" alt="" /></span><span><strong>Favourites</strong><small>{favorites.length} saved official source{favorites.length === 1 ? "" : "s"}</small></span><b aria-hidden="true">→</b></button>
+            <button className="group" type="button" data-tv-focus="true" data-tv-id="destination-watch" onClick={() => playNow("destination-watch")}><span className="tv-destination-icon"><img src="/icons/play.svg" alt="" /></span><span><strong>Watch Now</strong><small>Start the current programme or local demo</small></span><b className="transition-transform group-hover:translate-x-1" aria-hidden="true">↗</b></button>
+            <button className="group" type="button" data-tv-focus="true" data-tv-id="destination-guide" onClick={() => navigate("guide")}><span className="tv-destination-icon"><img src="/icons/radio.svg" alt="" /></span><span><strong>TV Guide</strong><small>See what’s on and what comes next</small></span><b className="transition-transform group-hover:translate-x-1" aria-hidden="true">→</b></button>
+            <button className="group" type="button" data-tv-focus="true" data-tv-id="destination-favourites" onClick={() => navigate("favourites")}><span className="tv-destination-icon"><img src="/icons/star.svg" alt="" /></span><span><strong>Favourites</strong><small>{favorites.length} saved official source{favorites.length === 1 ? "" : "s"}</small></span><b className="transition-transform group-hover:translate-x-1" aria-hidden="true">→</b></button>
           </section>
           <div className="tv-disclaimer"><span aria-hidden="true">i</span><p>Program times are your personal schedule examples, not broadcaster listings. AnyTV doesn’t host or relay TV streams.</p></div>
         </>}
@@ -216,6 +222,8 @@ export function TVMode({ catalogue, schedules, favorites, onToggleFavorite, onEx
           {selectedSource ? <OfficialSource channel={selectedSource} /> : <PlaybackLab initialSource={target.mediaId === "lab-hls" ? "hls" : "mp4"} />}
           <div className="tv-player-navigation"><button type="button" data-tv-focus="true" data-tv-id="watch-back" onClick={() => { restoreFocus.current = playbackOrigin.current; setView(returnView); }}>← Back to {viewTitles[returnView]}</button><button type="button" data-tv-focus="true" data-tv-id="watch-guide" onClick={() => { setReturnView("guide"); navigate("guide"); }}>Open TV Guide</button></div>
         </section>}
+        </motion.div>
+        </AnimatePresence>
         <p className="sr-only" role="status" aria-live="polite">{announcement}</p>
       </main>
       <footer className="tv-footer"><span>ANYTV · LOCAL GUIDE</span><span>Official playback stays with the provider. Demo schedules are examples only.</span></footer>

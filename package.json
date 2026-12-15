@@ -12,9 +12,13 @@
     "preview": "vite preview --host localhost"
   },
   "dependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "gsap": "^3.15.1",
     "hls.js": "^1.7.5",
+    "motion": "^15.0.3",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
     "@types/node": "^26.0.0",

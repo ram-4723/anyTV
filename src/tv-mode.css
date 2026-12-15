@@ -248,3 +248,56 @@
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
 }
+
+/* Live TV presentation used by both the desktop and TV interfaces. */
+.tv-live-main { width: min(100% - 48px, 1700px); padding-top: clamp(20px,3vw,48px); }
+.tv-live-main .tv-screen-heading { margin-bottom: 18px; }
+.tv-screen-heading > div > p:last-child { margin: 8px 0 0; color: #a9bbd1; font-size: 15px; }
+.tv-channel-total { padding: 9px 12px; border: 1px solid #3c5675; border-radius: 999px; color: #b8ccdf; background: #12233a; font-size: 13px; font-weight: 750; }
+.tv-current-player, .tv-channel-browser { padding: clamp(12px,2vw,24px); border: 1px solid #354d6c; border-radius: 19px; background: linear-gradient(145deg,#14243b,#0e1a2d); box-shadow: 0 20px 60px #0004; }
+.tv-current-player { margin-bottom: 18px; }
+.tv-current-title { min-height: 65px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.tv-current-title h2 { margin: 0; font-size: clamp(21px,2.3vw,31px); letter-spacing: -.04em; }
+.tv-current-title .tv-eyebrow { margin-bottom: 3px; }
+.tv-current-title > div > span { display: block; margin-top: 4px; color: #a9bbd1; font-size: 13px; }
+.tv-favorite-action { min-height: 45px; padding: 0 13px; border: 1px solid #536981; border-radius: 11px; color: #d8e5f3; background: #162943; font-size: 13px; font-weight: 750; cursor: pointer; }
+.tv-favorite-action.saved { border-color: #846d40; color: #f4d88b; background: #312a1e; }
+.tv-channel-browser { box-shadow: none; }
+.tv-browser-toolbar { margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+.tv-browser-toolbar > div:first-child { display: flex; align-items: baseline; gap: 10px; }
+.tv-browser-toolbar h2 { margin: 0; font-size: 19px; }
+.tv-browser-toolbar > div:first-child > span { color: #91a7c0; font-size: 12px; }
+.tv-browser-controls { display: flex; align-items: center; gap: 7px; }
+.tv-browser-controls button, .tv-search input { min-height: 44px; border: 1px solid #3e5471; border-radius: 10px; color: #c7d8eb; background: #111f34; font-size: 12px; }
+.tv-browser-controls button { padding: 0 11px; font-weight: 700; cursor: pointer; }
+.tv-browser-controls button.selected { border-color: #61cde0; color: #aff2fb; background: #153448; }
+.tv-search input { width: min(30vw, 310px); padding: 0 12px; }
+.tv-search input::placeholder { color: #8297af; }
+.tv-channel-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+.tv-channel-grid .channel-select { min-height: 74px; padding-right: 48px; }
+.tv-channel-grid .favorite-toggle { width: 42px; height: 42px; }
+.tv-footer { padding: 0 10px; }
+@media (max-width: 1150px) { .tv-channel-grid { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+@media (max-width: 760px) {
+  .tv-live-main { width: min(100%, 1800px); padding-top: 21px; }
+  .tv-screen-heading > div > p:last-child { font-size: 12px; line-height: 1.4; }
+  .tv-channel-total { padding: 7px 9px; font-size: 10px; }
+  .tv-current-player, .tv-channel-browser { padding: 11px; border-radius: 14px; }
+  .tv-current-title { min-height: 53px; }
+  .tv-current-title h2 { font-size: 20px; }
+  .tv-current-title > div > span { font-size: 11px; }
+  .tv-favorite-action { min-height: 40px; padding: 0 9px; font-size: 11px; }
+  .tv-browser-toolbar { align-items: flex-start; flex-direction: column; }
+  .tv-browser-controls { width: 100%; flex-wrap: wrap; }
+  .tv-search { flex: 1; }
+  .tv-search input { width: 100%; }
+  .tv-browser-controls button { min-height: 44px; }
+  .tv-channel-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .tv-channel-grid .channel-select { min-height: 65px; gap: 7px; padding: 8px 45px 7px 8px; }
+  .tv-channel-grid .channel-art { width: 44px; height: 44px; flex-basis: 44px; }
+  .tv-channel-grid .channel-title { font-size: 10px; }
+  .tv-channel-grid .channel-meta { font-size: 8px; }
+  .tv-channel-grid .favorite-toggle { width: 40px; height: 40px; }
+  .tv-footer { padding: 10px 0; }
+}
+@media (max-width: 390px) { .tv-channel-grid { grid-template-columns: 1fr; } }

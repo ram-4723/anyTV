@@ -1,8 +1,8 @@
 /* A suggested overlay; scope to TV Mode to preserve desktop visuals. */
 [data-mode="tv"] {
   color-scheme: dark;
-  --tv-background:#071222; --tv-surface:#132239; --tv-focus:#8ff0ff;
-  --tv-text:#f4f7ff; --tv-subtext:#c0cce1; --tv-accent:#65e4ff;
+  --tv-background:#090806; --tv-surface:#17130c; --tv-focus:#ffe08a;
+  --tv-text:#f8f3e7; --tv-subtext:#c2b89f; --tv-accent:#f8b928;
   --tv-safe:clamp(20px,4vw,72px); --tv-gap:clamp(16px,2vw,32px);
   --tv-body:clamp(17px,1.25vw,24px); --tv-title:clamp(32px,4.1vw,76px);
   --tv-touch:56px; --tv-radius:20px;

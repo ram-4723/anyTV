@@ -1,0 +1,260 @@
+:root {
+  color-scheme: dark;
+  --background: #090806;
+  --surface: #12100c;
+  --surface-raised: #1b1710;
+  --stroke: #42351c;
+  --text: #f8f3e7;
+  --text-muted: #c2b89f;
+  --accent: #f8b928;
+  --accent-text: #120d02;
+  --focus: #ffe08a;
+  --shadow: 0 20px 65px #000b;
+  accent-color: #f8b928;
+}
+
+body {
+  background: radial-gradient(ellipse at 82% -15%, #6b451b33 0, transparent 34%), #090806;
+  color: var(--text);
+}
+
+::selection { color: #100b02; background: #f8b928; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible,
+.tv-experience :focus-visible { outline-color: #ffe08a; }
+
+.topbar, .anytv-topbar { border-bottom-color: #f8b92835; }
+.anytv-topbar { background: #090806ed; box-shadow: 0 12px 30px #0005; }
+.brand img, .tv-brand img {
+  object-fit: cover;
+  object-position: center;
+  overflow: hidden;
+  border: 1px solid #f8b9288c;
+  border-radius: 11px;
+  background: #070604;
+  box-shadow: 0 0 26px #e9a51528;
+}
+.brand strong, .tv-brand strong {
+  color: #ffd269;
+  background: linear-gradient(110deg, #fff0b1 0%, #f4bd37 45%, #c8810b 100%);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.brand small, .tv-brand small { color: #b99b55; }
+
+.main-nav button { color: #c0b59c; }
+.main-nav button:hover, .main-nav button.active {
+  border-color: #a87a25;
+  color: #ffdf8b;
+  background: linear-gradient(140deg, #30230f, #1b150b);
+  box-shadow: inset 0 1px #f8ce6333, 0 5px 18px #0005;
+}
+.main-nav button span { color: #ffe08a; background: #513912; }
+.tv-launch {
+  border-color: #a87921;
+  color: #1b1202;
+  background: linear-gradient(120deg, #ffe58c, #e7a914 72%, #bd7905);
+  box-shadow: 0 5px 20px #e3a61725, inset 0 1px #fff3b5;
+}
+.tv-launch img { filter: sepia(1) saturate(3) hue-rotate(355deg) brightness(.48); }
+
+.live-player-section, .catalogue, .saved-schedules, .channel-editor {
+  border-color: #49391d;
+  background: linear-gradient(145deg, #17130d 0%, #0f0d09 70%, #0b0a07 100%);
+  box-shadow: 0 22px 68px #0009, inset 0 1px #f4c45a0c;
+}
+.live-player-section { position: relative; }
+.live-player-section::before, .catalogue::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 22px;
+  width: 76px;
+  height: 2px;
+  background: linear-gradient(90deg, #ffe08a, #c8870e00);
+  pointer-events: none;
+}
+.live-section-head h1, .my-channels-heading h1 { color: #fff7e5; }
+.live-section-head .eyebrow, .my-channels-heading .eyebrow { color: #e8b945; }
+.live-section-head p:last-child, .my-channels-heading > p:last-child { color: #b4a98e; }
+.live-count { color: #c7b98e; }
+.live-count i, .channel-live-mark i { background: #dfad39; box-shadow: 0 0 12px #e1b64678; }
+.channel-live-mark { color: #e1bd69; }
+
+.live-player { border-color: #59431f; box-shadow: 0 12px 42px #0009, 0 0 0 1px #f8b9280c; }
+.live-player video { accent-color: #f8b928; }
+.player-overlay {
+  background: radial-gradient(ellipse at 50% 50%, #d2911426, transparent 56%), linear-gradient(180deg, #05040338, #05040391);
+}
+.player-overlay-button {
+  border-color: #ffe08a;
+  color: #161002;
+  background: linear-gradient(120deg, #ffe89a, #f2b624 68%, #ce880d);
+  box-shadow: 0 8px 28px #dc9d1e44, inset 0 1px #fff5c0;
+}
+.player-overlay-failed .player-overlay-button {
+  border-color: #8a692d;
+  color: #ffe9af;
+  background: #241b0d;
+}
+.player-spinner { border-color: #8c6b2a55; border-top-color: #ffd15b; }
+.live-player-caption { color: #b0a383; background: #0a0906; }
+.live-player-caption span:first-child { color: #e9bd4c; }
+.live-player-caption i { background: #dfad39; box-shadow: 0 0 10px #dfad3977; }
+
+.catalogue { position: relative; }
+.catalogue-head h2, .saved-schedules-head h2 { color: #fbf4e3; }
+.catalogue-head h2 span, .saved-schedules-head > span { color: #d2b875; }
+.catalogue .eyebrow { color: #c49d46; }
+.search-box, .tv-search input {
+  border-color: #4d3d21;
+  color: #f8f1df;
+  background: #100e09;
+  box-shadow: inset 0 1px #f4c45a09;
+}
+.search-box img { filter: sepia(1) saturate(2.2) hue-rotate(355deg) brightness(1.18); }
+.search-box input::placeholder, .tv-search input::placeholder { color: #8e8266; }
+.search-box kbd { border-color: #5a4827; color: #c5ad72; background: #171208; }
+.filter-chip, .select-filter select, .nav-favorite, .secondary-action,
+.clear-filters, .saved-schedules-head > span {
+  border-color: #4d3c20;
+  color: #c9bd9f;
+  background: #151108;
+}
+.filter-chip:hover, .clear-filters:hover { border-color: #96702b; color: #ffe4a1; background: #231a0a; }
+.filter-chip.selected {
+  border-color: #bf8c26;
+  color: #211603;
+  background: linear-gradient(120deg, #ffe28b, #e4a719);
+  box-shadow: 0 4px 17px #d29a2420, inset 0 1px #fff2bc;
+}
+.select-filter { color: #c2b28b; }
+.select-filter select { color: #f4e8c8; }
+.clear-filters { color: #d8bd75; }
+.nav-favorite { color: #e4d5ad; }
+.nav-favorite.active { border-color: #ac7c25; color: #ffe096; background: #2b200c; }
+
+.channel-card {
+  border-color: #3b301b;
+  background: linear-gradient(145deg, #17140e, #0e0c08);
+  box-shadow: 0 8px 22px #0005, inset 0 1px #f6d0710b;
+}
+.channel-card:hover { border-color: #806126; background: linear-gradient(145deg, #211a0d, #110e08); }
+.channel-card.currently-selected {
+  border-color: #d6a734;
+  box-shadow: 0 0 0 1px #d6a73444 inset, 0 6px 22px #c08b1b16;
+}
+.channel-art { background: #261d0e; }
+.channel-art img { opacity: .57; }
+.channel-title { color: #f9f0dc; }
+.channel-meta { color: #ac9d7d; }
+.channel-meta span { color: #765e2d; }
+.channel-live-mark { color: #e0ba60; }
+.favorite-toggle {
+  border-color: #564322;
+  background: #100d08ee;
+}
+.favorite-toggle img { filter: sepia(1) saturate(2.6) hue-rotate(355deg) brightness(1.12); opacity: .78; }
+.favorite-toggle.saved { border-color: #d4a330; background: #33250d; }
+.favorite-toggle.saved img { opacity: 1; filter: sepia(1) saturate(3) hue-rotate(355deg) brightness(1.2); }
+.empty-state { border-color: #594622; background: #100e09; }
+.empty-state img { filter: sepia(1) saturate(2) hue-rotate(355deg); }
+.secondary-action { color: #ffe096; }
+
+.saved-schedules-head { border-bottom-color: #40321b; }
+.saved-schedule { border-bottom-color: #302718; }
+.saved-schedule > img { border: 1px solid #534321; background: #161108; }
+.saved-schedule p, .saved-schedule small, .saved-schedule li span { color: #aa9a76; }
+.saved-schedule li { color: #f1e5ca; }
+.channel-editor { color: #f8f1df; }
+.editor-heading { border-bottom-color: #44351d; }
+.editor-heading h2, .editor-subhead, .editor-slot strong { color: #f8f0dc; }
+.editor-heading p:not(.eyebrow), .editor-help { color: #ac9e81; }
+.editor-channel-select, .editor-fields label { color: #d2bd83; }
+.editor-channel-select select, .editor-fields input, .editor-fields select {
+  border-color: #574425;
+  color: #f7edcf;
+  background: #100d08;
+}
+.editor-existing-slots { border-color: #47381e; background: #100e09; }
+.editor-slot { border-top-color: #392c18; }
+.editor-slot-actions button, .editor-cancel, .cover-option { border-color: #574526; color: #eadbb2; background: #191309; }
+.editor-slot-actions button:last-child, .editor-delete-channel { border-color: #6c4834; color: #f2c8a1; background: #27160d; }
+.cover-option.selected { border-color: #e2b744; box-shadow: 0 0 0 1px #e2b744 inset; }
+.cover-picker legend, .weekday-picker legend { color: #d5c28f; }
+.weekday-picker input, .cover-option input { accent-color: #edb52a; }
+.editor-message.success { color: #f7df9e; }
+.editor-message.error { color: #ffc0a8; }
+.primary-action {
+  border-color: #ffe08a;
+  color: #1a1202;
+  background: linear-gradient(120deg, #ffe48c, #efb325 65%, #c98209);
+  box-shadow: 0 8px 28px #d9961428, inset 0 1px #fff3bd;
+}
+.editor-delete-channel, .editor-slot-actions button, .editor-cancel { cursor: pointer; }
+.footer { border-top: 1px solid #5d431b; color: #927f53; }
+.footer span:first-child, .footer i { color: #e0b448; }
+
+.tv-experience {
+  --tv-background: #090806;
+  --tv-surface: #17130c;
+  --tv-focus: #ffe08a;
+  --tv-text: #f8f3e7;
+  --tv-subtext: #c2b89f;
+  --tv-accent: #f8b928;
+  color: #f8f3e7;
+  background: radial-gradient(ellipse at 82% -10%, #6b451b38 0, transparent 38%), #090806;
+}
+.tv-topbar { border-bottom-color: #f8b92830; }
+.tv-mode-link, .tv-back, .tv-guide-toolbar button, .tv-guide-footer button, .tv-player-navigation button {
+  border-color: #5a4724;
+  color: #e8d8af;
+  background: #171208;
+}
+.tv-exit, .tv-primary {
+  border-color: #ffe08a;
+  color: #1b1202;
+  background: linear-gradient(120deg, #ffe58c, #e7a914 72%, #bd7905);
+  box-shadow: 0 8px 26px #da9c1d28, inset 0 1px #fff4bd;
+}
+.tv-screen-heading h1, .tv-current-title h2 { color: #fff3d0; }
+.tv-screen-heading > div > p:last-child, .tv-current-title > div > span { color: #b8a982; }
+.tv-channel-total { border-color: #6a5226; color: #f0d483; background: #1e170a; }
+.tv-current-player, .tv-channel-browser, .tv-guide-view, .tv-favourites-view, .tv-watch-view {
+  border-color: #49391d;
+  background: linear-gradient(145deg, #19150e, #0f0d09 75%);
+  box-shadow: 0 20px 58px #0008, inset 0 1px #f3c95a0b;
+}
+.tv-favorite-action, .tv-browser-controls button, .tv-search input,
+.tv-programme-state, .tv-programme-row, .tv-favourite-card,
+.tv-guide-toolbar button, .tv-guide-footer button, .tv-player-navigation button {
+  border-color: #584422;
+  color: #e8d9b4;
+  background: #171208;
+}
+.tv-favorite-action.saved, .tv-browser-controls button.selected {
+  border-color: #cf9e2f;
+  color: #1b1202;
+  background: linear-gradient(120deg, #ffe28b, #e3a619);
+}
+.tv-browser-toolbar h2, .tv-programme-channel h2, .tv-programme-state strong,
+.tv-favourite-card h2 { color: #f7edcf; }
+.tv-browser-toolbar > div:first-child > span, .tv-current-title > div > span,
+.tv-programme-channel p, .tv-programme-explainer, .tv-favourite-card p,
+.tv-guide-toolbar span, .tv-guide-footer, .tv-empty p { color: #b3a580; }
+.tv-programme-state { border-color: #4d3d20; background: #130f08; }
+.tv-programme-state.now, .tv-programme-state.next { border-left-color: #d6a631; }
+.tv-programme-state button, .tv-favourite-card button, .tv-secondary {
+  border-color: #725725;
+  color: #f4d991;
+  background: #261c0b;
+}
+.tv-favourite-card .tv-remove-favorite { border-color: #714735; color: #f0c2a4; background: #27170e; }
+.tv-empty { color: #e7d6a7; }
+.tv-footer { color: #9f8a5a; }
+.tv-footer span:first-child { color: #d5ac46; }
+
+@media (max-width: 760px) {
+  .brand img, .tv-brand img { border-radius: 9px; }
+  .live-player-section, .catalogue { box-shadow: 0 16px 42px #0008, inset 0 1px #f4c45a0b; }
+  .channel-card { box-shadow: 0 5px 15px #0005, inset 0 1px #f6d0710b; }
+}

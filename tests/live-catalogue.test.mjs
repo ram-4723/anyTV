@@ -1,0 +1,67 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const json = (name) => readFile(path.join(root, name), "utf8").then(JSON.parse);
+const source17 = await json("src/data/sources/anytv-direct-channels.json");
+const source29 = await json("src/data/sources/anytv-expansion.json");
+const channels = await json("src/data/live-channels.json");
+const aliases = await json("src/data/live-channel-aliases.json");
+
+test("both named source packs are present and contain the declared direct-HLS records", () => {
+  assert.equal(source17.schemaVersion, 1);
+  assert.equal(source29.schemaVersion, 1);
+  assert.equal(source17.sources.length, 17);
+  assert.equal(source29.sources.length, 29);
+  for (const entry of [...source17.sources, ...source29.sources]) {
+    assert.equal(entry.kind, "direct-hls");
+    assert.ok(entry.id && entry.name && entry.language && entry.category);
+    const url = new URL(entry.url);
+    assert.equal(url.protocol, "https:");
+    assert.match(url.pathname.toLowerCase(), /\.m3u8$/);
+    assert.doesNotMatch(url.hostname, /youtube\.com|youtu\.be/i);
+  }
+});
+
+test("the runtime catalogue contains 46 unique direct HLS records from both packs", () => {
+  assert.equal(channels.length, 46);
+  assert.equal(channels.filter((channel) => channel.sourcePack === "direct-17").length, 17);
+  assert.equal(channels.filter((channel) => channel.sourcePack === "expansion-29").length, 29);
+  assert.equal(new Set(channels.map((channel) => channel.id)).size, 46);
+  assert.equal(new Set(channels.map((channel) => channel.watchUrl)).size, 46);
+  for (const channel of channels) {
+    assert.equal(channel.type, "direct-hls");
+    assert.equal(channel.directHls, true);
+    assert.equal(channel.kind, "direct-hls");
+    assert.equal(new URL(channel.watchUrl).protocol, "https:");
+    assert.match(new URL(channel.watchUrl).pathname.toLowerCase(), /\.m3u8$/);
+  }
+});
+
+test("legacy favorite and selection aliases resolve to canonical records", () => {
+  const ids = new Set(channels.map((channel) => channel.id));
+  assert.ok(Object.keys(aliases).length >= 1);
+  for (const canonicalId of Object.values(aliases)) assert.ok(ids.has(canonicalId), `${canonicalId} is missing`);
+});
+
+test("desktop and TV catalogue entries route to the shared in-page player", async () => {
+  const app = await readFile(path.join(root, "src/App.tsx"), "utf8");
+  const tv = await readFile(path.join(root, "src/components/TVMode.tsx"), "utf8");
+  const player = await readFile(path.join(root, "src/components/LiveHlsPlayer.tsx"), "utf8");
+  for (const view of [app, tv]) {
+    assert.match(view, /LiveHlsPlayer/);
+    assert.match(view, /data-route="shared-live-player"/);
+    assert.match(view, /data-hls-url=\{channel\.watchUrl\}/);
+    assert.doesNotMatch(view, /OfficialSource|PlaybackLab/);
+  }
+  assert.match(player, /canPlayType\("application\/vnd\.apple\.mpegurl"\)/);
+  assert.match(player, /HlsModule\.isSupported\(\)/);
+  assert.match(player, /data-source-url=\{channel\.watchUrl\}/);
+  assert.match(player, /video\.pause\(\)/);
+  assert.match(player, /destroyHls\(\)/);
+  assert.match(player, />Retry<\/button>/);
+  assert.doesNotMatch(player, /<iframe|window\.open|target="_blank"/);
+});

@@ -8,7 +8,10 @@
   },
   "scripts": {
     "dev": "vite --host localhost",
+    "build-live-catalogue": "node scripts/build-live-catalogue.mjs",
+    "prebuild": "npm run build-live-catalogue",
     "build": "tsc --noEmit && vite build",
+    "test": "npm run build-live-catalogue && node --test",
     "preview": "vite preview --host localhost"
   },
   "dependencies": {

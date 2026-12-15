@@ -1,5 +1,5 @@
 import seed from "../data/demo-schedule.json";
-import catalogue from "../data/channels.json";
+import aliases from "../data/live-channel-aliases.json";
 
 export const GUIDE_TIMEZONE = "Asia/Kolkata";
 export const SCHEDULE_STORAGE_KEY = "anytv:channel-schedules:v1";
@@ -34,7 +34,8 @@ type ScheduleSeed = {
 
 const seedData = seed as ScheduleSeed;
 const seedMedia = new Map(seedData.media.map((media) => [media.id, media]));
-const catalogueMediaIds = new Set(["lab-mp4", "lab-hls", ...catalogue.map((channel) => channel.id)]);
+const directAliases = aliases as Record<string, string>;
+const canonicalMediaId = (id: string) => directAliases[id] || id;
 const coverPath = (cover: string) => `/art/posters/${cover.split("/").at(-1) || "demo-channel.svg"}`;
 
 export const DEMO_PREVIEW_AT = new Date(seedData.previewAt);
@@ -43,7 +44,8 @@ export const DEMO_CHANNELS: ProgrammeChannel[] = seedData.channels.map((channel)
   cover: coverPath(channel.cover),
   slots: channel.slots.map((slot) => {
     const media = seedMedia.get(slot.mediaId);
-    return { ...slot, mediaId: media?.kind === "catalogue-link" ? media.catalogueId || "" : slot.mediaId };
+    const mediaId = media?.kind === "catalogue-link" ? media.catalogueId || "" : slot.mediaId;
+    return { ...slot, mediaId: canonicalMediaId(mediaId) };
   }),
 }));
 
@@ -77,7 +79,6 @@ export function validateSlot(slot: ProgrammeSlot, existing: ProgrammeSlot[] = []
   const start = hour * 60 + minute;
   const end = start + duration;
   if (end > 1440) return "This slot crosses midnight. Split it into separate entries.";
-  if (!catalogueMediaIds.has(slot.mediaId)) return "Choose an item from the AnyTV catalogue.";
   const collision = existing.find((other) => {
     if (other.id === ignoreId || !other.weekdays.some((day) => days.includes(day))) return false;
     const [otherHour, otherMinute] = other.startLocal.split(":").map(Number);
@@ -115,7 +116,7 @@ function sanitizeStoredChannel(value: unknown): ProgrammeChannel | null {
       id: safeText(candidate.id, 64),
       title: safeText(candidate.title, 100),
       weekdays: [...new Set(candidate.weekdays)].filter((day) => Number.isInteger(day) && day >= 1 && day <= 7),
-      mediaId: safeText(candidate.mediaId, 64),
+      mediaId: canonicalMediaId(safeText(candidate.mediaId, 64)),
     };
     if (!slot.id || slotIds.has(slot.id) || validateSlot(slot, slots)) continue;
     slotIds.add(slot.id);

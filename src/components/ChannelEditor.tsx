@@ -26,7 +26,7 @@ export function ChannelEditor({ catalogue, channels, onSave, onDelete }: Props) 
   const [cover, setCover] = useState(covers[0][0] as string);
   const [slotId, setSlotId] = useState("");
   const [title, setTitle] = useState("");
-  const [mediaId, setMediaId] = useState("lab-mp4");
+  const [mediaId, setMediaId] = useState(catalogue[0]?.id || "");
   const [startLocal, setStartLocal] = useState("18:00");
   const [durationMinutes, setDurationMinutes] = useState(30);
   const [weekdays, setWeekdays] = useState<number[]>([1, 2, 3, 4, 5]);
@@ -39,6 +39,7 @@ export function ChannelEditor({ catalogue, channels, onSave, onDelete }: Props) 
     setCover(selected?.cover || covers[0][0]);
     setSlotId("");
     setTitle("");
+    setMediaId(catalogue[0]?.id || "");
     setStartLocal("18:00");
     setDurationMinutes(30);
     setWeekdays([1, 2, 3, 4, 5]);
@@ -50,7 +51,7 @@ export function ChannelEditor({ catalogue, channels, onSave, onDelete }: Props) 
   useEffect(() => {
     if (!selectedSlot) return;
     setTitle(selectedSlot.title);
-    setMediaId(selectedSlot.mediaId);
+    setMediaId(catalogue.some((item) => item.id === selectedSlot.mediaId) ? selectedSlot.mediaId : catalogue[0]?.id || "");
     setStartLocal(selectedSlot.startLocal);
     setDurationMinutes(selectedSlot.durationMinutes);
     setWeekdays(selectedSlot.weekdays);
@@ -62,8 +63,8 @@ export function ChannelEditor({ catalogue, channels, onSave, onDelete }: Props) 
     setNotice("");
     const cleanName = safeText(name, 60);
     if (!cleanName) { setError("Give your channel a name first."); return; }
-    if (!catalogue.some((item) => item.id === mediaId) && !["lab-mp4", "lab-hls"].includes(mediaId)) {
-      setError("Choose a local demo or a source from the catalogue."); return;
+    if (!catalogue.some((item) => item.id === mediaId)) {
+      setError("Choose a direct Live TV source from the catalogue."); return;
     }
     const slot: ProgrammeSlot = {
       id: selectedSlot?.id || createId("slot"),
@@ -112,7 +113,7 @@ export function ChannelEditor({ catalogue, channels, onSave, onDelete }: Props) 
     <section className="channel-editor" aria-labelledby="channel-editor-title">
       <div className="editor-heading">
         <div><p className="eyebrow">DESKTOP MODE</p><h2 id="channel-editor-title">Create your own TV channel</h2>
-          <p>Build a weekly viewing schedule from local demos and official catalogue links. Nothing is broadcast or hosted by AnyTV.</p></div>
+          <p>Build a weekly viewing schedule from the direct Live TV catalogue. Schedules are saved on this device.</p></div>
         <label className="editor-channel-select">Edit channel
           <select value={channelId} onChange={(event) => setChannelId(event.target.value)}>
             <option value="new">＋ Create a new channel</option>
@@ -143,7 +144,6 @@ export function ChannelEditor({ catalogue, channels, onSave, onDelete }: Props) 
         <div className="editor-fields programme-fields">
           <label>Programme title<input required maxLength={100} value={title} onChange={(event) => setTitle(event.target.value)} placeholder="e.g. Evening highlights" /></label>
           <label>Source<select value={mediaId} onChange={(event) => setMediaId(event.target.value)}>
-            <option value="lab-mp4">AnyTV local 720p demo</option><option value="lab-hls">AnyTV adaptive HLS demo</option>
             <optgroup label="Official catalogue">{catalogue.map((item) => <option key={item.id} value={item.id}>{item.name} · {item.language}</option>)}</optgroup>
           </select></label>
           <label>Start time<input type="time" required value={startLocal} onChange={(event) => setStartLocal(event.target.value)} /></label>

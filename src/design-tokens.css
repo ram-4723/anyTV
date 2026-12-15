@@ -1,10 +1,10 @@
 :root {
   color-scheme: dark;
-  --background:#071222; --surface:#101c30; --surface-raised:#18263d;
-  --stroke:#2e435f; --text:#f4f7ff; --text-muted:#bdcce0;
-  --accent:#65e4ff; --accent-text:#071222; --focus:#aef2ff;
-  --danger:#ff969d; --warning:#ffc879; --good:#6ef0b3;
-  --radius-sm:10px; --radius-lg:20px; --shadow:0 18px 58px #0007;
+  --background:#090806; --surface:#12100c; --surface-raised:#1b1710;
+  --stroke:#3b301b; --text:#f8f3e7; --text-muted:#c2b89f;
+  --accent:#f8b928; --accent-text:#120d02; --focus:#ffe08a;
+  --danger:#ff969d; --warning:#ffc96b; --good:#7ce0ac;
+  --radius-sm:10px; --radius-lg:20px; --shadow:0 18px 58px #000b;
   --layout-max:1280px; --touch-target:44px;
   font-family:system-ui, "Noto Sans Tamil", "Nirmala UI", sans-serif;
 }

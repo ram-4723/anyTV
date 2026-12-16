@@ -4,6 +4,7 @@ import App from "./App";
 import "./styles.css";
 import "./tv-mode.css";
 import "./golden-theme.css";
+import "./guide.css";
 
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

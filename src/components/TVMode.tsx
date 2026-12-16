@@ -2,6 +2,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import type { Channel } from "../types";
 import { LiveHlsPlayer } from "./LiveHlsPlayer";
+import { filterGuideChannels, guideCategory } from "../guide-logic.mjs";
+
+const TV_CATEGORIES = ["All", "News", "Entertainment", "Movies", "Sports", "Kids", "Music", "Infotainment", "Other"] as const;
 
 type Props = {
   catalogue: Channel[];
@@ -9,23 +12,25 @@ type Props = {
   onSelect: (id: string) => void;
   favorites: string[];
   onToggleFavorite: (id: string) => void;
+  onPlaybackStart?: (channelId: string) => void;
+  recentIds: string[];
   onExit: () => void;
   onMyChannels: () => void;
 };
 
-export function TVMode({ catalogue, selectedId, onSelect, favorites, onToggleFavorite, onExit, onMyChannels }: Props) {
+export function TVMode({ catalogue, selectedId, onSelect, favorites, onToggleFavorite, onPlaybackStart, recentIds, onExit, onMyChannels }: Props) {
   const reduceMotion = useReducedMotion();
-  const [favoriteOnly, setFavoriteOnly] = useState(false);
+  const [scope, setScope] = useState<"all" | "favorites" | "recent">("all");
+  const [category, setCategory] = useState<(typeof TV_CATEGORIES)[number]>("All");
+  const [language, setLanguage] = useState<"All" | "Tamil" | "Hindi" | "English" | "Multiple">("All");
   const [query, setQuery] = useState("");
   const [announcement, setAnnouncement] = useState("");
   const titleRef = useRef<HTMLHeadingElement>(null);
 
   const selected = catalogue.find((channel) => channel.id === selectedId) || catalogue[0];
-  const visible = useMemo(() => {
-    const text = query.trim().toLocaleLowerCase();
-    return catalogue.filter((channel) => (!favoriteOnly || favorites.includes(channel.id)) &&
-      (!text || `${channel.name} ${channel.language} ${channel.category}`.toLocaleLowerCase().includes(text)));
-  }, [catalogue, favorites, favoriteOnly, query]);
+  const categoryOptions = useMemo(() => TV_CATEGORIES.filter((item) => item === "All" || catalogue.some((channel) => guideCategory(channel.category) === item)), [catalogue]);
+  const scopeChannels = useMemo(() => scope === "favorites" ? catalogue.filter((channel) => favorites.includes(channel.id)) : scope === "recent" ? recentIds.map((id) => catalogue.find((channel) => channel.id === id)).filter((channel): channel is Channel => Boolean(channel)) : catalogue, [catalogue, favorites, recentIds, scope]);
+  const visible = useMemo(() => filterGuideChannels(scopeChannels, { search: query, category, language }), [scopeChannels, query, category, language]);
 
   useEffect(() => {
     requestAnimationFrame(() => titleRef.current?.focus({ preventScroll: true }));
@@ -71,7 +76,7 @@ export function TVMode({ catalogue, selectedId, onSelect, favorites, onToggleFav
 
   function select(channel: Channel) {
     onSelect(channel.id);
-    setAnnouncement(`Playing ${channel.name}`);
+    setAnnouncement(`Selected ${channel.name}. Playback status is shown in the player.`);
   }
 
   return <div className="tv-experience isolate min-h-screen antialiased" data-mode="tv">
@@ -86,20 +91,25 @@ export function TVMode({ catalogue, selectedId, onSelect, favorites, onToggleFav
     </header>
     <motion.main className="tv-main tv-live-main" id="tv-live" initial={{ opacity: 0, y: reduceMotion ? 0 : 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduceMotion ? 0 : 0.25 }}>
       <div className="tv-screen-heading"><div><p className="tv-eyebrow">DIRECT HLS STREAMS</p><h1 ref={titleRef} tabIndex={-1} data-tv-focus="true">Live TV</h1><p>Choose a channel to switch the shared player.</p></div><span className="tv-channel-total">{catalogue.length} channels</span></div>
-      <section className="tv-current-player" aria-label="Live channel player"><div className="tv-current-title"><div><p className="tv-eyebrow">NOW SELECTED</p><h2>{selected.name}</h2><span>{selected.language} · {selected.category}</span></div><button className={`tv-favorite-action ${favorites.includes(selected.id) ? "saved" : ""}`} type="button" data-tv-focus="true" data-tv-id="selected-favorite" aria-pressed={favorites.includes(selected.id)} onClick={() => onToggleFavorite(selected.id)}>{favorites.includes(selected.id) ? "★ Saved" : "☆ Save"}</button></div>
-        <LiveHlsPlayer channel={selected} />
+      <section className="tv-current-player" aria-label="Live channel player"><div className="tv-current-title"><div><p className="tv-eyebrow">NOW SELECTED</p><h2>{selected.name}</h2><span>{selected.language} · {guideCategory(selected.category)}</span></div><button className={`tv-favorite-action ${favorites.includes(selected.id) ? "saved" : ""}`} type="button" data-tv-focus="true" data-tv-id="selected-favorite" aria-pressed={favorites.includes(selected.id)} onClick={() => onToggleFavorite(selected.id)}>{favorites.includes(selected.id) ? "★ Saved" : "☆ Save"}</button></div>
+        <LiveHlsPlayer channel={selected} onPlaybackStart={onPlaybackStart} />
       </section>
       <section className="tv-channel-browser" aria-label="Channel browser">
-        <div className="tv-browser-toolbar"><div><h2>{favoriteOnly ? "Favorites" : "All channels"}</h2><span>{visible.length} channels</span></div><div className="tv-browser-controls">
+        <div className="tv-browser-toolbar"><div><h2>{scope === "favorites" ? "Favorites" : scope === "recent" ? "Recent" : "All channels"}</h2><span>{visible.length} channels</span></div><div className="tv-browser-controls">
           <label className="tv-search"><span className="sr-only">Search channels</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search channels" /></label>
-          <button type="button" data-tv-focus="true" data-tv-id="tv-favorites-filter" aria-pressed={favoriteOnly} className={favoriteOnly ? "selected" : ""} onClick={() => setFavoriteOnly((value) => !value)}>★ Favorites</button>
-          <button type="button" data-tv-focus="true" data-tv-id="tv-all-filter" aria-pressed={!favoriteOnly} className={!favoriteOnly ? "selected" : ""} onClick={() => setFavoriteOnly(false)}>All</button>
+          <button type="button" data-tv-focus="true" data-tv-id="tv-all-filter" aria-pressed={scope === "all"} className={scope === "all" ? "selected" : ""} onClick={() => setScope("all")}>Guide</button>
+          <button type="button" data-tv-focus="true" data-tv-id="tv-favorites-filter" aria-pressed={scope === "favorites"} className={scope === "favorites" ? "selected" : ""} onClick={() => setScope("favorites")}>★ Favorites</button>
+          <button type="button" data-tv-focus="true" data-tv-id="tv-recent-filter" aria-pressed={scope === "recent"} className={scope === "recent" ? "selected" : ""} onClick={() => setScope("recent")}>Recent</button>
         </div></div>
+        <div className="tv-guide-filters">
+          <div role="group" aria-label="Filter by language">{([["All", "All"], ["Tamil", "தமிழ்"], ["Hindi", "हिन्दी"], ["English", "English"], ["Multiple", "More"]] as const).map(([id, label]) => <button key={id} type="button" data-tv-focus="true" data-tv-id={`tv-language-${id}`} aria-pressed={language === id} className={language === id ? "selected" : ""} onClick={() => setLanguage(id)}>{label}</button>)}</div>
+          <div role="group" aria-label="Filter by category">{categoryOptions.map((item) => <button key={item} type="button" data-tv-focus="true" data-tv-id={`tv-category-${item}`} aria-pressed={category === item} className={category === item ? "selected" : ""} onClick={() => setCategory(item)}>{item === "All" ? "All categories" : item}</button>)}</div>
+        </div>
         {visible.length ? <div className="channel-grid tv-channel-grid">{visible.map((channel) => <article className={`channel-card ${selected.id === channel.id ? "currently-selected" : ""}`} data-channel-id={channel.id} data-route="shared-live-player" data-hls-url={channel.watchUrl} key={channel.id}>
           <button type="button" className="channel-select" data-tv-focus="true" data-tv-id={`channel-${channel.id}`} data-route="shared-live-player" data-hls-url={channel.watchUrl} aria-label={`Play ${channel.name}`} aria-current={selected.id === channel.id ? "true" : undefined} onClick={() => select(channel)}>
-            <span className="channel-art"><img src={channel.art} alt="" /><span className="channel-initials">{channel.name.split(/\s+/).slice(0, 2).map((word) => word[0]).join("").toUpperCase()}</span></span><span className="channel-card-info"><span className="channel-title">{channel.name}</span><span className="channel-meta">{channel.language} <span>·</span> {channel.category}</span></span><span className="channel-live-mark"><i /> HLS</span>
+            <span className="channel-art"><img src={`/assets/anytv-guide/art/${guideCategory(channel.category).toLocaleLowerCase()}.svg`} alt="" /><span className="channel-initials">{channel.name.split(/\s+/).slice(0, 2).map((word) => word[0]).join("").toUpperCase()}</span></span><span className="channel-card-info"><span className="channel-title">{channel.name}</span><span className="channel-meta">{channel.language} <span>·</span> {guideCategory(channel.category)}</span></span>
           </button><button className={`favorite-toggle ${favorites.includes(channel.id) ? "saved" : ""}`} data-tv-focus="true" data-tv-id={`favorite-${channel.id}`} type="button" aria-label={`${favorites.includes(channel.id) ? "Remove" : "Add"} ${channel.name} ${favorites.includes(channel.id) ? "from" : "to"} favorites`} aria-pressed={favorites.includes(channel.id)} onClick={() => onToggleFavorite(channel.id)}><img src="/icons/star.svg" alt="" /></button>
-        </article>)}</div> : <div className="tv-empty"><h2>{favoriteOnly ? "No saved favorites" : "No matching channels"}</h2><p>Use the search field or switch to all channels.</p><button className="tv-secondary" type="button" data-tv-focus="true" data-tv-id="tv-empty-all" onClick={() => { setFavoriteOnly(false); setQuery(""); }}>Show all channels</button></div>}
+        </article>)}</div> : <div className="tv-empty"><h2>{scope === "favorites" && scopeChannels.length === 0 ? "No saved favorites" : scope === "recent" && scopeChannels.length === 0 ? "No recent channels" : "No matching channels"}</h2><p>Adjust the search or filters to find another channel.</p><button className="tv-secondary" type="button" data-tv-focus="true" data-tv-id="tv-empty-all" onClick={() => { setScope("all"); setCategory("All"); setLanguage("All"); setQuery(""); }}>Show all channels</button></div>}
       </section>
     </motion.main>
     <p className="sr-only" role="status" aria-live="polite">{announcement}</p>

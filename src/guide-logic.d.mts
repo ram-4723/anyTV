@@ -1,0 +1,10 @@
+type GuideCategory = "News" | "Entertainment" | "Movies" | "Sports" | "Kids" | "Music" | "Infotainment" | "Other";
+type FilterChannel = { id: string; name: string; category: string; language: string };
+type GuideFilters = { search?: string; category?: "All" | GuideCategory; language?: "All" | string };
+export function guideCategory(category: string): GuideCategory;
+export function normalizeGuideSearch(value: unknown): string;
+export function resolveChannelId(id: string, aliases?: Record<string, string>): string;
+export function normalizeSavedChannelIds(value: unknown, knownIds: Set<string> | string[], aliases?: Record<string, string>, limit?: number): string[];
+export function toggleSavedChannelId(ids: string[], id: string): string[];
+export function recordRecentChannelId(ids: string[], id: string, limit?: number): string[];
+export function filterGuideChannels<T extends FilterChannel>(channels: T[], filters?: GuideFilters): T[];

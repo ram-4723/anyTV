@@ -1,0 +1,26 @@
+:root {
+  color-scheme: dark;
+  --atv-bg: #101114;
+  --atv-panel: #181a20;
+  --atv-raised: #22242c;
+  --atv-border: #373a45;
+  --atv-text: #f6f3eb;
+  --atv-muted: #bfc1ca;
+  --atv-selected: #2f281d;
+  --atv-accent: #f6c66a;
+  --atv-on-accent: #211808;
+  --atv-focus: #ffd780;
+  --atv-positive: #84dfb6;
+  --atv-danger: #ffadac;
+  --atv-r-sm: 10px;
+  --atv-r-lg: 18px;
+  --atv-gap: 16px;
+  --atv-hit: 44px;
+  --atv-guide-w: clamp(320px, 28vw, 380px);
+  --atv-motion-quick: 150ms;
+  --atv-motion-surface: 200ms;
+  --atv-type: system-ui, "Noto Sans Tamil", "Noto Sans Devanagari", sans-serif;
+}
+[data-atv-mode="tv"] { --atv-gap: 22px; --atv-hit: 60px; --atv-motion-quick: 0ms; --atv-motion-surface: 0ms; }
+.atv-control:focus-visible { outline: 3px solid var(--atv-focus); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { :root { --atv-motion-quick: 0ms; --atv-motion-surface: 0ms; } }

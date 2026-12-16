@@ -2,17 +2,25 @@ import { useEffect, useRef, useState } from "react";
 import type Hls from "hls.js";
 import type { Channel } from "../types";
 
-type Props = { channel: Channel };
+type Props = { channel: Channel; onPlaybackStart?: (channelId: string) => void };
 type PlayerState = "loading" | "playing" | "blocked" | "failed";
 type QualityLevel = { height: number; index: number; bitrate: number };
 
-export function LiveHlsPlayer({ channel }: Props) {
+export function LiveHlsPlayer({ channel, onPlaybackStart }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const hlsRef = useRef<Hls | null>(null);
   const [state, setState] = useState<PlayerState>("loading");
   const [attempt, setAttempt] = useState(0);
   const [qualityLevels, setQualityLevels] = useState<QualityLevel[]>([]);
   const [qualityChoice, setQualityChoice] = useState("auto");
+  const onPlaybackStartRef = useRef(onPlaybackStart);
+  const playbackReportedRef = useRef(false);
+  useEffect(() => { onPlaybackStartRef.current = onPlaybackStart; }, [onPlaybackStart]);
+  const reportPlaybackStart = () => {
+    if (playbackReportedRef.current) return;
+    playbackReportedRef.current = true;
+    onPlaybackStartRef.current?.(channel.id);
+  };
   const isAutoplayBlocked = (error: unknown) => (error as { name?: string } | null)?.name === "NotAllowedError";
 
   useEffect(() => {
@@ -27,6 +35,7 @@ export function LiveHlsPlayer({ channel }: Props) {
       hls.destroy();
       if (hlsRef.current === hls) hlsRef.current = null;
     };
+    playbackReportedRef.current = false;
     setState("loading");
     setQualityLevels([]);
     setQualityChoice("auto");
@@ -36,10 +45,10 @@ export function LiveHlsPlayer({ channel }: Props) {
 
     const startPlayback = () => {
       if (!active) return;
-      void video.play().then(() => { if (active) setState("playing"); }).catch((error: unknown) => { if (active) setState(isAutoplayBlocked(error) ? "blocked" : "failed"); });
+      void video.play().then(() => { if (active) { setState("playing"); reportPlaybackStart(); } }).catch((error: unknown) => { if (active) setState(isAutoplayBlocked(error) ? "blocked" : "failed"); });
     };
     const onCanPlay = () => { if (active && video.paused) startPlayback(); };
-    const onPlaying = () => { if (active) setState("playing"); };
+    const onPlaying = () => { if (active) { setState("playing"); reportPlaybackStart(); } };
     const onNativeError = () => { if (active) setState("failed"); };
     video.addEventListener("canplay", onCanPlay);
     video.addEventListener("playing", onPlaying);
@@ -92,7 +101,7 @@ export function LiveHlsPlayer({ channel }: Props) {
   async function playFromGesture() {
     const video = videoRef.current;
     if (!video) return;
-    try { await video.play(); setState("playing"); }
+    try { await video.play(); setState("playing"); reportPlaybackStart(); }
     catch (error) { setState(isAutoplayBlocked(error) ? "blocked" : "failed"); }
   }
 

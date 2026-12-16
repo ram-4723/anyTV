@@ -6,6 +6,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const directPath = path.join(root, "src/data/sources/anytv-direct-channels.json");
 const expansionPath = path.join(root, "src/data/sources/anytv-expansion.json");
 const tamilFirstPath = path.join(root, "src/data/sources/anytv-wide-new-channels.json");
+const animePath = path.join(root, "src/data/sources/anytv-anime-tamil-movies-football.json");
+const patchTvPath = path.join(root, "src/data/sources/anytv-patchtv-top-45.json");
 const outputPath = path.join(root, "src/data/live-channels.json");
 const aliasPath = path.join(root, "src/data/live-channel-aliases.json");
 
@@ -32,10 +34,14 @@ function normalizedName(name) {
 function mappedCategory(value) {
   const category = value.toLocaleLowerCase("en");
   if (category.includes("news")) return "News";
-  if (category.includes("cartoon")) return "Cartoons";
-  if (category.includes("sport")) return "Sports";
-  if (category.includes("movie")) return "Movies";
+  if (["cartoon", "kid", "anime", "animation"].some((word) => category.includes(word))) return "Cartoons";
+  if (["sport", "football", "motor"].some((word) => category.includes(word))) return "Sports";
+  if (["movie", "film"].some((word) => category.includes(word))) return "Movies";
   return "Infotainment";
+}
+
+function stableId(value) {
+  return value.normalize("NFKD").toLocaleLowerCase("en").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
 function mappedLanguage(value) {
@@ -70,7 +76,7 @@ function validateEntry(source, origin) {
   if (typeof source.name !== "string" || !source.name.trim()) throw new Error(`${origin}/${source.id}: missing channel name.`);
   if (typeof source.language !== "string" || !source.language.trim()) throw new Error(`${origin}/${source.id}: missing language.`);
   if (typeof source.category !== "string" || !source.category.trim()) throw new Error(`${origin}/${source.id}: missing category.`);
-  for (const field of ["art", "technicalStatus", "test", "testOrigin", "browserPlayback", "playbackOnUserDevice", "publicReusePermission"]) {
+  for (const field of ["art", "technicalStatus", "test", "testOrigin", "browserPlayback", "playbackOnUserDevice", "publicReusePermission", "publicEmbeddingPermission", "notes", "note", "status"]) {
     if (source[field] !== undefined && source[field] !== null && typeof source[field] !== "string") {
       throw new Error(`${origin}/${source.id}: ${field} must be a string when present.`);
     }
@@ -78,8 +84,9 @@ function validateEntry(source, origin) {
   if (source.checkedOn != null && (typeof source.checkedOn !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(source.checkedOn))) {
     throw new Error(`${origin}/${source.id}: checkedOn must use YYYY-MM-DD.`);
   }
-  if (source.sampledVariantHeight != null && (!Number.isInteger(source.sampledVariantHeight) || source.sampledVariantHeight < 1)) {
-    throw new Error(`${origin}/${source.id}: sampledVariantHeight must be a positive integer when present.`);
+  const sampledHeight = source.sampledVariantHeight ?? source.sampledHeight;
+  if (sampledHeight != null && (!Number.isInteger(sampledHeight) || sampledHeight < 1)) {
+    throw new Error(`${origin}/${source.id}: sampled height must be a positive integer when present.`);
   }
   let url;
   try {
@@ -97,6 +104,45 @@ function validateEntry(source, origin) {
 const directSources = await readSource(directPath, "17-channel direct pack", 17);
 const expansionSources = await readSource(expansionPath, "29-channel expansion", 29);
 const tamilFirstSources = await readSource(tamilFirstPath, "74-channel Tamil-first add-on", 74);
+const animeSources = await readSource(animePath, "101-channel Anime/Tamil/Movies/Football pack", 101);
+
+async function readPatchTvCandidates() {
+  try {
+    await access(patchTvPath);
+  } catch {
+    throw new Error(`Required 45-entry PatchTV source is missing: ${patchTvPath}`);
+  }
+  const value = JSON.parse(await readFile(patchTvPath, "utf8"));
+  if (value.schemaVersion !== 1 || value.totalRanked !== 45 || !Array.isArray(value.channels) || value.channels.length !== 45) {
+    throw new Error("PatchTV source must have schemaVersion 1 and 45 ranked channel records.");
+  }
+  const candidates = [];
+  for (const item of value.channels) {
+    if (!item || typeof item.name !== "string" || !item.name.trim() || typeof item.language !== "string" || typeof item.category !== "string" || typeof item.status !== "string") {
+      throw new Error("PatchTV source contains a record with missing name, language, category, or status.");
+    }
+    if (item.hlsUrl == null || item.hlsUrl === "") continue;
+    const source = {
+      id: stableId(`${item.language}-${item.name}`),
+      name: item.name,
+      language: item.language,
+      category: item.category,
+      kind: "direct-hls",
+      url: item.hlsUrl,
+      status: item.status,
+      note: item.note,
+      sampledHeight: item.sampledHeight,
+      browserPlaybackInIndia: item.browserPlaybackInIndia,
+      publicEmbeddingPermission: item.publicEmbeddingPermission,
+    };
+    validateEntry(source, "patchtv-ranked-45");
+    if (item.status === "TEST CANDIDATE") candidates.push(source);
+  }
+  if (candidates.length !== 26) throw new Error(`Expected 26 eligible PatchTV direct-HLS candidates; found ${candidates.length}.`);
+  return candidates;
+}
+
+const patchTvSources = await readPatchTvCandidates();
 const seenIds = new Map();
 const seenUrls = new Map();
 const seenNames = new Map();
@@ -106,6 +152,8 @@ for (const [origin, source] of [
   ...directSources.map((item) => ["direct-17", item]),
   ...expansionSources.map((item) => ["expansion-29", item]),
   ...tamilFirstSources.map((item) => ["tamil-first-74", item]),
+  ...animeSources.map((item) => ["anime-tamil-movies-football-101", item]),
+  ...patchTvSources.map((item) => ["patchtv-26", item]),
 ]) {
   const url = validateEntry(source, origin);
   const nameKey = normalizedName(source.name);
@@ -119,8 +167,9 @@ for (const [origin, source] of [
 
   const category = mappedCategory(source.category);
   const art = await artworkFor(source, category);
-  const testedVariant = Number.isInteger(source.sampledVariantHeight) ? source.sampledVariantHeight : null;
-  const testDetail = source.test || source.technicalStatus || "No playback test is recorded in the source file.";
+  const sampledHeight = source.sampledVariantHeight ?? source.sampledHeight;
+  const testedVariant = Number.isInteger(sampledHeight) ? sampledHeight : null;
+  const testDetail = source.test || source.technicalStatus || source.status || "No playback test is recorded in the source file.";
   const qualityNote = testedVariant ? ` Sampled variant ${testedVariant}p is not a maximum-quality guarantee.` : "";
   const record = {
     id: source.id,
@@ -135,10 +184,10 @@ for (const [origin, source] of [
     note: `Direct HLS source. Browser playback and regional availability are not verified. ${testDetail}${qualityNote}`,
     sampledVariantHeight: testedVariant,
     sourcePack: origin,
-    checkedOn: source.checkedOn || null,
+    checkedOn: source.checkedOn || source.testedOn || null,
     technicalStatus: testDetail,
-    publicReusePermission: source.publicReusePermission || "not-verified",
-    playbackOnUserDevice: source.userPlayback || source.playbackOnUserDevice || "not-tested",
+    publicReusePermission: source.publicReusePermission || source.publicEmbeddingPermission || "not-verified",
+    playbackOnUserDevice: source.userPlayback || source.playbackOnUserDevice || source.browserPlayback || source.browserPlaybackInIndia || "not-tested",
   };
   records.push(record);
   seenIds.set(record.id, record);
@@ -146,7 +195,7 @@ for (const [origin, source] of [
   seenNames.set(nameKey, record);
 }
 
-if (records.length !== 120) throw new Error(`Expected 120 unique direct HLS records after deduplication; found ${records.length}.`);
+if (records.length !== 247) throw new Error(`Expected 247 unique direct HLS records after deduplication; found ${records.length}.`);
 
 const aliases = {};
 const legacyPath = path.join(root, "src/data/channels.json");
@@ -163,4 +212,4 @@ try {
 
 await writeFile(outputPath, `${JSON.stringify(records, null, 2)}\n`, "utf8");
 await writeFile(aliasPath, `${JSON.stringify(aliases, null, 2)}\n`, "utf8");
-console.log(`Built ${records.length} unique Live TV channels; wrote ${Object.keys(aliases).length} favorite/selection aliases.`);
+console.log(`Built ${records.length} unique Live TV channels from five source packs; wrote ${Object.keys(aliases).length} favorite/selection aliases.`);

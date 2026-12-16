@@ -25,13 +25,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .topbar, .anytv-topbar { border-bottom-color: #f8b92835; }
 .anytv-topbar { background: #090806ed; box-shadow: 0 12px 30px #0005; }
 .brand img, .tv-brand img {
-  object-fit: cover;
+  object-fit: contain;
   object-position: center;
   overflow: hidden;
-  border: 1px solid #f8b9288c;
-  border-radius: 11px;
-  background: #070604;
-  box-shadow: 0 0 26px #e9a51528;
+  padding: 2px;
+  border: 1px solid #ffdc75;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #34250d, #110e08 72%);
+  box-shadow: 0 0 0 3px #f8b92818, 0 0 24px #e9a51545, inset 0 1px #fff2b633;
 }
 .brand strong, .tv-brand strong {
   color: #ffd269;

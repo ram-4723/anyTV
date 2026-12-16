@@ -20,4 +20,8 @@ export interface Channel {
   technicalStatus?: string;
   checkedOn?: string;
   sampledVariantHeight?: number | null;
+  requiresInsecureHttp?: boolean;
+  browserOk?: boolean;
+  needsHeaders?: boolean;
+  country?: string;
 }

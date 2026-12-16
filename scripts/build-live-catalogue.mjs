@@ -8,6 +8,8 @@ const expansionPath = path.join(root, "src/data/sources/anytv-expansion.json");
 const tamilFirstPath = path.join(root, "src/data/sources/anytv-wide-new-channels.json");
 const animePath = path.join(root, "src/data/sources/anytv-anime-tamil-movies-football.json");
 const patchTvPath = path.join(root, "src/data/sources/anytv-patchtv-top-45.json");
+const userAdditionsPath = path.join(root, "src/data/sources/anytv-user-additions.json");
+const channelPackPath = path.join(root, "src/data/sources/anytv-channel-pack.json");
 const exclusionsPath = path.join(root, "src/data/live-channel-exclusions.json");
 const outputPath = path.join(root, "src/data/live-channels.json");
 const aliasPath = path.join(root, "src/data/live-channel-aliases.json");
@@ -22,7 +24,7 @@ async function readSource(filePath, label, expectedCount) {
   if (value.schemaVersion !== 1 || !Array.isArray(value.sources)) {
     throw new Error(`${label} must have schemaVersion 1 and a sources array.`);
   }
-  if (value.sources.length !== expectedCount) {
+  if (expectedCount != null && value.sources.length !== expectedCount) {
     throw new Error(`${label} expected ${expectedCount} entries; found ${value.sources.length}.`);
   }
   return value.sources;
@@ -35,9 +37,10 @@ function normalizedName(name) {
 function mappedCategory(value) {
   const category = value.toLocaleLowerCase("en");
   if (category.includes("news")) return "News";
+  if (category.includes("government") || category.includes("weather")) return "News";
   if (category.includes("music")) return "Music";
   if (category.includes("comedy")) return "Comedy";
-  if (category.includes("document")) return "Documentaries";
+  if (["document", "culture", "education"].some((word) => category.includes(word))) return "Documentaries";
   if (category.includes("travel")) return "Travel";
   if (["cartoon", "kid", "anime", "animation"].some((word) => category.includes(word))) return "Cartoons";
   if (["sport", "football", "motor"].some((word) => category.includes(word))) return "Sports";
@@ -51,6 +54,44 @@ function stableId(value) {
 
 function mappedLanguage(value) {
   return ["Tamil", "Hindi", "English"].includes(value) ? value : "Multiple";
+}
+
+async function readChannelPack() {
+  try {
+    await access(channelPackPath);
+  } catch {
+    throw new Error(`Required anytv-channels ZIP data is missing: ${channelPackPath}`);
+  }
+  const items = JSON.parse(await readFile(channelPackPath, "utf8"));
+  if (!Array.isArray(items) || items.length !== 1231) {
+    throw new Error(`anytv-channels.json expected 1,231 records; found ${Array.isArray(items) ? items.length : "non-array data"}.`);
+  }
+  return items.map((item, index) => {
+    if (!item || typeof item !== "object" || typeof item.id !== "string" || !item.id.trim() || typeof item.name !== "string" || !item.name.trim()) {
+      throw new Error(`anytv-channel-pack/${index}: missing id or channel name.`);
+    }
+    if (typeof item.browser_ok !== "boolean") throw new Error(`anytv-channel-pack/${item.id}: browser_ok must be boolean.`);
+    const needsHeaders = Boolean(item.needs_headers);
+    const source = {
+      id: `iptv-org-${stableId(item.id)}`,
+      name: item.name,
+      language: item.language,
+      category: item.category,
+      kind: "direct-hls",
+      url: item.url,
+      country: item.country,
+      browserOk: item.browser_ok,
+      needsHeaders,
+      checkedOn: "2026-12-16",
+      technicalStatus: item.browser_ok
+        ? "Supplied channel pack marks this browser-ready; playback was not retested in AnyTV."
+        : `Supplied channel pack marks this not browser-ready${needsHeaders ? " and indicates special headers" : ""}; playback was not retested in AnyTV.`,
+      playbackOnUserDevice: "not-tested in AnyTV",
+      publicReusePermission: "not-verified",
+    };
+    validateEntry(source, "anytv-channel-pack");
+    return source;
+  });
 }
 
 async function artworkFor(source, category) {
@@ -90,6 +131,18 @@ function validateEntry(source, origin) {
       throw new Error(`${origin}/${source.id}: ${field} must be a string when present.`);
     }
   }
+  if (source.allowInsecureHttp !== undefined && typeof source.allowInsecureHttp !== "boolean") {
+    throw new Error(`${origin}/${source.id}: allowInsecureHttp must be a boolean when present.`);
+  }
+  if (source.browserOk !== undefined && typeof source.browserOk !== "boolean") {
+    throw new Error(`${origin}/${source.id}: browserOk must be a boolean when present.`);
+  }
+  if (source.needsHeaders !== undefined && typeof source.needsHeaders !== "boolean") {
+    throw new Error(`${origin}/${source.id}: needsHeaders must be a boolean when present.`);
+  }
+  if (source.country !== undefined && source.country !== null && typeof source.country !== "string") {
+    throw new Error(`${origin}/${source.id}: country must be a string when present.`);
+  }
   if (source.checkedOn != null && (typeof source.checkedOn !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(source.checkedOn))) {
     throw new Error(`${origin}/${source.id}: checkedOn must use YYYY-MM-DD.`);
   }
@@ -103,8 +156,9 @@ function validateEntry(source, origin) {
   } catch {
     throw new Error(`${origin}/${source.id}: invalid HLS URL.`);
   }
-  if (url.protocol !== "https:" || !url.hostname || url.username || url.password || url.hash || !url.pathname.toLocaleLowerCase("en").endsWith(".m3u8")) {
-    throw new Error(`${origin}/${source.id}: expected an HTTPS .m3u8 URL, got ${source.url}.`);
+  const protocolAllowed = url.protocol === "https:" || (url.protocol === "http:" && source.allowInsecureHttp === true);
+  if (!protocolAllowed || !url.hostname || url.username || url.password || url.hash || !url.pathname.toLocaleLowerCase("en").endsWith(".m3u8")) {
+    throw new Error(`${origin}/${source.id}: expected an HTTPS .m3u8 URL (or explicitly allowed HTTP), got ${source.url}.`);
   }
   if (/youtube\.com|youtu\.be/i.test(url.hostname)) throw new Error(`${origin}/${source.id}: YouTube is not accepted in Live TV.`);
   return url.toString();
@@ -114,6 +168,8 @@ const directSources = await readSource(directPath, "17-channel direct pack", 17)
 const expansionSources = await readSource(expansionPath, "29-channel expansion", 29);
 const tamilFirstSources = await readSource(tamilFirstPath, "74-channel Tamil-first add-on", 74);
 const animeSources = await readSource(animePath, "101-channel Anime/Tamil/Movies/Football pack", 101);
+const userAdditionSources = await readSource(userAdditionsPath, "user-provided direct-HLS additions");
+const channelPackSources = await readChannelPack();
 
 async function readPatchTvCandidates() {
   try {
@@ -153,22 +209,59 @@ async function readPatchTvCandidates() {
 
 const patchTvSources = await readPatchTvCandidates();
 const exclusions = JSON.parse(await readFile(exclusionsPath, "utf8"));
-if (exclusions.schemaVersion !== 1 || !Array.isArray(exclusions.excludedIds) || exclusions.excludedIds.some((id) => typeof id !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id))) {
-  throw new Error("Live channel exclusions must have schemaVersion 1 and a list of valid channel IDs.");
+if (exclusions.schemaVersion !== 1 || !Array.isArray(exclusions.excludedIds) || exclusions.excludedIds.some((id) => typeof id !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) || (exclusions.excludedNames !== undefined && (!Array.isArray(exclusions.excludedNames) || exclusions.excludedNames.some((name) => typeof name !== "string" || !name.trim())))) {
+  throw new Error("Live channel exclusions must have schemaVersion 1 and valid channel ID/name lists.");
 }
 const excludedIds = new Set(exclusions.excludedIds);
 if (excludedIds.size !== exclusions.excludedIds.length) throw new Error("Live channel exclusions contain duplicate IDs.");
+const excludedNameKeys = new Set((exclusions.excludedNames || []).map(normalizedName));
+if (excludedNameKeys.size !== (exclusions.excludedNames || []).length) throw new Error("Live channel exclusions contain duplicate names.");
 const seenIds = new Map();
 const seenUrls = new Map();
 const seenNames = new Map();
 const records = [];
 
-const sourceEntries = [
+const baseSourceEntries = [
   ...directSources.map((item) => ["direct-17", item]),
   ...expansionSources.map((item) => ["expansion-29", item]),
   ...tamilFirstSources.map((item) => ["tamil-first-74", item]),
   ...animeSources.map((item) => ["anime-tamil-movies-football-101", item]),
   ...patchTvSources.map((item) => ["patchtv-26", item]),
+  ...userAdditionSources.map((item) => [`user-additions-${userAdditionSources.length}`, item]),
+];
+const packSources = channelPackSources.filter((source) => !excludedNameKeys.has(normalizedName(source.name)));
+const packNameGroups = new Map();
+for (const source of packSources) {
+  const key = normalizedName(source.name);
+  const group = packNameGroups.get(key) || [];
+  group.push(source);
+  packNameGroups.set(key, group);
+}
+const reservedNameKeys = new Set(baseSourceEntries.map(([, source]) => normalizedName(source.name)));
+const usedNameKeys = new Set(reservedNameKeys);
+const channelPackEntries = packSources.map((source) => {
+  const originalKey = normalizedName(source.name);
+  const group = packNameGroups.get(originalKey) || [];
+  const nameConflicts = reservedNameKeys.has(originalKey) || group.length > 1;
+  let name = source.name;
+  const country = typeof source.country === "string" && source.country.trim() ? source.country.trim().toLocaleUpperCase("en") : "ALT";
+  if (nameConflicts) {
+    const sameCountry = group.filter((item) => item.country === source.country);
+    const position = sameCountry.indexOf(source) + 1;
+    name = `${name} (${country}${sameCountry.length > 1 ? ` ${position}` : ""})`;
+  }
+  let candidateKey = normalizedName(name);
+  let suffix = 2;
+  while (usedNameKeys.has(candidateKey)) {
+    name = `${source.name} (${country} ${suffix++})`;
+    candidateKey = normalizedName(name);
+  }
+  usedNameKeys.add(candidateKey);
+  return { ...source, name };
+});
+const sourceEntries = [
+  ...baseSourceEntries,
+  ...channelPackEntries.map((item) => [`anytv-channel-pack-${channelPackSources.length}`, item]),
 ];
 const sourceIds = new Set(sourceEntries.map(([, source]) => source.id));
 for (const id of excludedIds) {
@@ -179,12 +272,10 @@ for (const [origin, source] of sourceEntries) {
   if (excludedIds.has(source.id)) continue;
   const url = validateEntry(source, origin);
   const nameKey = normalizedName(source.name);
-  const existing = seenIds.get(source.id) || seenUrls.get(url) || seenNames.get(nameKey);
+  if (seenUrls.has(url)) continue;
+  const existing = seenIds.get(source.id) || seenNames.get(nameKey);
   if (existing) {
-    if (existing.watchUrl !== url || existing.id !== source.id) {
-      throw new Error(`Conflicting duplicate between ${existing.name} (${existing.watchUrl}) and ${source.name} (${url}).`);
-    }
-    continue;
+    throw new Error(`Conflicting duplicate between ${existing.name} (${existing.watchUrl}) and ${source.name} (${url}).`);
   }
 
   const category = mappedCategory(source.category);
@@ -202,8 +293,12 @@ for (const [origin, source] of sourceEntries) {
     directHls: true,
     kind: "direct-hls",
     watchUrl: url,
+    requiresInsecureHttp: source.allowInsecureHttp === true && url.startsWith("http:"),
+    ...(source.browserOk !== undefined ? { browserOk: source.browserOk } : {}),
+    ...(source.country ? { country: source.country } : {}),
+    ...(source.needsHeaders ? { needsHeaders: true } : {}),
     ...art,
-    note: `Direct HLS source. Browser playback and regional availability are not verified. ${testDetail}${qualityNote}`,
+    note: `${source.browserOk === false ? "The supplied source pack does not mark this feed browser-ready. " : ""}${source.allowInsecureHttp ? "HTTP-only source; HTTPS-hosted AnyTV may block playback as mixed content. " : ""}Direct HLS source. Browser playback and regional availability are not verified. ${testDetail}${qualityNote}`,
     sampledVariantHeight: testedVariant,
     sourcePack: origin,
     checkedOn: source.checkedOn || source.testedOn || null,
@@ -217,7 +312,11 @@ for (const [origin, source] of sourceEntries) {
   seenNames.set(nameKey, record);
 }
 
-const expectedRecordCount = 247 - excludedIds.size;
+const expectedUrls = new Set();
+for (const [origin, source] of sourceEntries) {
+  if (!excludedIds.has(source.id)) expectedUrls.add(validateEntry(source, origin));
+}
+const expectedRecordCount = expectedUrls.size;
 if (records.length !== expectedRecordCount) throw new Error(`Expected ${expectedRecordCount} unique direct HLS records after exclusions and deduplication; found ${records.length}.`);
 
 const aliases = {};
@@ -235,4 +334,4 @@ try {
 
 await writeFile(outputPath, `${JSON.stringify(records, null, 2)}\n`, "utf8");
 await writeFile(aliasPath, `${JSON.stringify(aliases, null, 2)}\n`, "utf8");
-console.log(`Built ${records.length} unique Live TV channels from five source packs (${excludedIds.size} excluded); wrote ${Object.keys(aliases).length} favorite/selection aliases.`);
+console.log(`Built ${records.length} unique Live TV channels from six source packs plus ${userAdditionSources.length} user addition(s) (${excludedIds.size} ID exclusions, ${channelPackSources.length - packSources.length} named pack exclusions); wrote ${Object.keys(aliases).length} favorite/selection aliases.`);

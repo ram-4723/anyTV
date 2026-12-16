@@ -119,7 +119,7 @@
   .guide-shell { width: min(100% - 24px, 620px); padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
   .guide-shell .anytv-topbar { min-height: 64px; grid-template-columns: auto minmax(0, 1fr) auto; gap: 9px; padding: 8px 0; }
   .guide-shell .brand { gap: 7px; }
-  .guide-shell .brand img { width: 34px; height: 34px; }
+  .guide-shell .brand img { width: 42px; height: 42px; }
   .guide-shell .brand strong { font-size: 17px; }
   .guide-shell .brand small { font-size: 7px; }
   .guide-shell .main-nav { display: none; }
@@ -163,7 +163,7 @@
 @media (max-width: 390px) {
   .guide-shell { width: calc(100% - 18px); }
   .guide-shell .anytv-topbar { grid-template-columns: auto minmax(110px, 1fr) 38px; }
-  .guide-shell .brand img { width: 31px; height: 31px; }
+  .guide-shell .brand img { width: 38px; height: 38px; }
   .guide-shell .brand strong { font-size: 15px; }
   .guide-watch-panel .live-section-head { align-items: flex-start; }
   .channel-picker-trigger span { display: none; }

@@ -12,7 +12,7 @@
 .tv-topbar, .tv-footer { width: min(100%, 1800px); margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
 .tv-topbar { min-height: 92px; border-bottom: 1px solid #ffffff1a; }
 .tv-brand { display: inline-flex; align-items: center; gap: 15px; text-decoration: none; }
-.tv-brand img { width: 46px; height: 46px; }
+.tv-brand img { width: 54px; height: 54px; }
 .tv-brand span { display: grid; gap: 3px; }
 .tv-brand strong { font-size: 25px; letter-spacing: -.05em; }
 .tv-brand small { color: #97aac6; font-size: 11px; font-weight: 800; letter-spacing: .18em; }
@@ -169,7 +169,7 @@
   .tv-experience { padding: 0 13px; }
   .tv-topbar { min-height: 72px; gap: 9px; }
   .tv-brand { gap: 8px; }
-  .tv-brand img { width: 34px; height: 34px; }
+  .tv-brand img { width: 42px; height: 42px; }
   .tv-brand strong { font-size: 19px; }
   .tv-brand small { font-size: 8px; }
   .tv-top-actions { gap: 6px; }

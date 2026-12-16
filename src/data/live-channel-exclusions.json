@@ -28,5 +28,20 @@
     "ai-creator-tv",
     "answers-that-count",
     "beachy-beach-show"
+  ],
+  "excludedNames": [
+    "Star Vijay HD",
+    "Star Vijay Super",
+    "KTV HD",
+    "Star Sports Hindi HD",
+    "Star Sports 1",
+    "Star Sports 2",
+    "Star Sports 3",
+    "Star Select 1",
+    "Star Select 2",
+    "KTV",
+    "KTV 2",
+    "KTV Sport",
+    "Star 101 FM"
   ]
 }

@@ -10,7 +10,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .app-shell { width: min(100% - 40px, 1280px); margin: 0 auto; }
 .topbar { min-height: 82px; display: flex; align-items: center; justify-content: space-between; gap: 24px; border-bottom: 1px solid #ffffff14; }
 .brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; }
-.brand img { width: 42px; height: 42px; }
+.brand img { width: 50px; height: 50px; }
 .brand span { display: grid; gap: 1px; }
 .brand strong { font-size: 20px; line-height: 1; letter-spacing: -.04em; }
 .brand small { color: #8b9bb2; font-size: 9px; font-weight: 800; letter-spacing: .13em; }
@@ -112,6 +112,7 @@ h1, h2, h3, p { margin-top: 0; }
 .channel-title { overflow: hidden; color: #e6edf8; font-size: 11px; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
 .channel-meta { color: #8fa1b9; font-size: 9px; }
 .channel-meta span { padding: 0 2px; color: #4d627a; }
+.channel-meta .channel-browser-note { color: #e7b34f; padding: 0 0 0 4px; }
 .channel-card-foot { min-height: 29px; padding: 0 11px 9px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .type-tag, .access-tag { padding: 4px 6px; border-radius: 6px; background: #18273a; color: #b4c2d4; font-size: 8px; font-weight: 700; }
 .type-tag.live-tag { color: #ffd390; background: #372c1d; }

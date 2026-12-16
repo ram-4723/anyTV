@@ -67,7 +67,7 @@ function ChannelCard({ channel, selected, favorite, onSelect, onToggleFavorite }
   return <article className={`channel-card ${selected ? "currently-selected" : ""}`} data-channel-id={channel.id} data-route="shared-live-player" data-hls-url={channel.watchUrl}>
     <button className="channel-select" type="button" data-tv-focus="true" data-tv-id={`channel-${channel.id}`} data-route="shared-live-player" data-hls-url={channel.watchUrl} aria-label={`Play ${channel.name}`} aria-current={selected ? "true" : undefined} onClick={onSelect}>
       <span className="channel-art"><img src={categoryArt(displayCategory)} alt="" /><span className="channel-initials">{channel.name.split(/\s+/).slice(0, 2).map((word) => word[0]).join("").toUpperCase()}</span></span>
-      <span className="channel-card-info"><span className="channel-title">{channel.name}</span><span className="channel-meta">{channel.language} <span>·</span> {displayCategory}</span></span>
+      <span className="channel-card-info"><span className="channel-title">{channel.name}</span><span className="channel-meta">{channel.language} <span>·</span> {displayCategory}{channel.browserOk === false && <span className="channel-browser-note"> · Limited browser support</span>}</span></span>
     </button>
     <button className={`favorite-toggle ${favorite ? "saved" : ""}`} type="button" data-tv-focus="true" data-tv-id={`favorite-${channel.id}`} aria-label={`${favorite ? "Remove" : "Add"} ${channel.name} ${favorite ? "from" : "to"} favorites`} aria-pressed={favorite} onClick={onToggleFavorite}><img src="/assets/anytv-guide/icons/star.svg" alt="" /></button>
   </article>;
@@ -189,7 +189,7 @@ function App() {
   return <div className="app-shell anytv-shell guide-shell">
     <header className="topbar anytv-topbar">
       <a className="brand" href="#live" onClick={(event) => { event.preventDefault(); setPage("live"); clearFilters(); }} aria-label="AnyTV home">
-        <img src="/art/brand-gold.png" alt="" /><span><strong>AnyTV</strong><small>LIVE TV</small></span>
+        <img src="/art/brand-icon.svg" alt="" /><span><strong>AnyTV</strong><small>LIVE TV</small></span>
       </a>
       <nav className="main-nav" aria-label="Main navigation">
         <button className={page === "live" ? "active" : ""} type="button" aria-current={page === "live" ? "page" : undefined} onClick={() => setPage("live")}>Guide</button>

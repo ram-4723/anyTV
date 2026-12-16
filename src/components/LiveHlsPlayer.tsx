@@ -112,11 +112,11 @@ export function LiveHlsPlayer({ channel, onPlaybackStart }: Props) {
   }
 
   return <div className="live-player" data-testid="shared-live-player" data-selected-channel={channel.id} data-source-url={channel.watchUrl} data-player-kind="direct-hls">
-    <video ref={videoRef} data-testid="live-video" data-source-url={channel.watchUrl} controls playsInline preload="none" aria-label={`${channel.name} live stream`} poster="/art/brand-gold.png" />
+    <video ref={videoRef} data-testid="live-video" data-source-url={channel.watchUrl} controls playsInline preload="none" aria-label={`${channel.name} live stream`} poster="/art/brand-icon.svg" />
     {state !== "playing" && <div className={`player-overlay player-overlay-${state}`} aria-live="polite">
       {state === "loading" && <div className="player-overlay-message"><span className="player-spinner" /><span>Loading {channel.name}…</span></div>}
       {state === "blocked" && <div className="player-overlay-message"><span>{channel.name}</span><button className="player-overlay-button" data-tv-focus="true" data-tv-id="player-play" type="button" onClick={() => void playFromGesture()}>▶ Play</button></div>}
-      {state === "failed" && <div className="player-overlay-message"><span>Stream unavailable right now</span><div><button className="player-overlay-button" data-tv-focus="true" data-tv-id="player-retry" type="button" onClick={() => setAttempt((value) => value + 1)}>Retry</button><span className="player-switch-hint">Choose another channel below</span></div></div>}
+      {state === "failed" && <div className="player-overlay-message"><span>{channel.browserOk === false ? "This feed is not marked browser-ready and may need unsupported headers or CORS" : channel.requiresInsecureHttp && window.location.protocol === "https:" ? "This HTTP stream may be blocked on the secure AnyTV site" : "Stream unavailable right now"}</span><div><button className="player-overlay-button" data-tv-focus="true" data-tv-id="player-retry" type="button" onClick={() => setAttempt((value) => value + 1)}>Retry</button><span className="player-switch-hint">Choose another channel below</span></div></div>}
     </div>}
     <div className="live-player-caption"><span><i /> Direct HLS</span><div className="live-player-caption-tools">
       {qualityLevels.length > 0 ? <label className="live-quality-select">Quality<select aria-label={`${channel.name} playback quality`} value={qualityChoice} onChange={(event) => changeQuality(event.target.value)}><option value="auto">Auto</option>{qualityLevels.map((level) => <option key={level.height} value={level.index}>{level.height}p</option>)}</select></label> : <span className="live-quality-note">Quality: Auto</span>}

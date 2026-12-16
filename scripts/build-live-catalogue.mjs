@@ -8,6 +8,7 @@ const expansionPath = path.join(root, "src/data/sources/anytv-expansion.json");
 const tamilFirstPath = path.join(root, "src/data/sources/anytv-wide-new-channels.json");
 const animePath = path.join(root, "src/data/sources/anytv-anime-tamil-movies-football.json");
 const patchTvPath = path.join(root, "src/data/sources/anytv-patchtv-top-45.json");
+const exclusionsPath = path.join(root, "src/data/live-channel-exclusions.json");
 const outputPath = path.join(root, "src/data/live-channels.json");
 const aliasPath = path.join(root, "src/data/live-channel-aliases.json");
 
@@ -151,18 +152,31 @@ async function readPatchTvCandidates() {
 }
 
 const patchTvSources = await readPatchTvCandidates();
+const exclusions = JSON.parse(await readFile(exclusionsPath, "utf8"));
+if (exclusions.schemaVersion !== 1 || !Array.isArray(exclusions.excludedIds) || exclusions.excludedIds.some((id) => typeof id !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id))) {
+  throw new Error("Live channel exclusions must have schemaVersion 1 and a list of valid channel IDs.");
+}
+const excludedIds = new Set(exclusions.excludedIds);
+if (excludedIds.size !== exclusions.excludedIds.length) throw new Error("Live channel exclusions contain duplicate IDs.");
 const seenIds = new Map();
 const seenUrls = new Map();
 const seenNames = new Map();
 const records = [];
 
-for (const [origin, source] of [
+const sourceEntries = [
   ...directSources.map((item) => ["direct-17", item]),
   ...expansionSources.map((item) => ["expansion-29", item]),
   ...tamilFirstSources.map((item) => ["tamil-first-74", item]),
   ...animeSources.map((item) => ["anime-tamil-movies-football-101", item]),
   ...patchTvSources.map((item) => ["patchtv-26", item]),
-]) {
+];
+const sourceIds = new Set(sourceEntries.map(([, source]) => source.id));
+for (const id of excludedIds) {
+  if (!sourceIds.has(id)) throw new Error(`Excluded channel ${id} is not present in any source pack.`);
+}
+
+for (const [origin, source] of sourceEntries) {
+  if (excludedIds.has(source.id)) continue;
   const url = validateEntry(source, origin);
   const nameKey = normalizedName(source.name);
   const existing = seenIds.get(source.id) || seenUrls.get(url) || seenNames.get(nameKey);
@@ -203,7 +217,8 @@ for (const [origin, source] of [
   seenNames.set(nameKey, record);
 }
 
-if (records.length !== 247) throw new Error(`Expected 247 unique direct HLS records after deduplication; found ${records.length}.`);
+const expectedRecordCount = 247 - excludedIds.size;
+if (records.length !== expectedRecordCount) throw new Error(`Expected ${expectedRecordCount} unique direct HLS records after exclusions and deduplication; found ${records.length}.`);
 
 const aliases = {};
 const legacyPath = path.join(root, "src/data/channels.json");
@@ -220,4 +235,4 @@ try {
 
 await writeFile(outputPath, `${JSON.stringify(records, null, 2)}\n`, "utf8");
 await writeFile(aliasPath, `${JSON.stringify(aliases, null, 2)}\n`, "utf8");
-console.log(`Built ${records.length} unique Live TV channels from five source packs; wrote ${Object.keys(aliases).length} favorite/selection aliases.`);
+console.log(`Built ${records.length} unique Live TV channels from five source packs (${excludedIds.size} excluded); wrote ${Object.keys(aliases).length} favorite/selection aliases.`);

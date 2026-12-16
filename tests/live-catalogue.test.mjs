@@ -11,6 +11,7 @@ const source29 = await json("src/data/sources/anytv-expansion.json");
 const source74 = await json("src/data/sources/anytv-wide-new-channels.json");
 const source101 = await json("src/data/sources/anytv-anime-tamil-movies-football.json");
 const patchTv45 = await json("src/data/sources/anytv-patchtv-top-45.json");
+const exclusions = await json("src/data/live-channel-exclusions.json");
 const channels = await json("src/data/live-channels.json");
 const aliases = await json("src/data/live-channel-aliases.json");
 
@@ -43,14 +44,21 @@ test("PatchTV ranked records only contribute eligible direct-HLS candidates", ()
   assert.ok(channels.every((channel) => !channel.technicalStatus.startsWith("REGION FLAG")));
 });
 
-test("the runtime catalogue contains 247 unique direct HLS records from all packs", () => {
-  assert.equal(channels.length, 247);
+test("requested channels are excluded from Live TV", () => {
+  const excluded = new Set(exclusions.excludedIds);
+  assert.equal(exclusions.schemaVersion, 1);
+  assert.equal(excluded.size, 27);
+  for (const id of excluded) assert.ok(!channels.some((channel) => channel.id === id), `${id} should be excluded`);
+});
+
+test("the runtime catalogue contains 220 unique direct HLS records from all packs", () => {
+  assert.equal(channels.length, 220);
   assert.equal(channels.filter((channel) => channel.sourcePack === "direct-17").length, 17);
-  assert.equal(channels.filter((channel) => channel.sourcePack === "expansion-29").length, 29);
-  assert.equal(channels.filter((channel) => channel.sourcePack === "tamil-first-74").length, 74);
-  assert.equal(channels.filter((channel) => channel.sourcePack === "anime-tamil-movies-football-101").length, 101);
-  assert.equal(new Set(channels.map((channel) => channel.id)).size, 247);
-  assert.equal(new Set(channels.map((channel) => channel.watchUrl)).size, 247);
+  assert.equal(channels.filter((channel) => channel.sourcePack === "expansion-29").length, 28);
+  assert.equal(channels.filter((channel) => channel.sourcePack === "tamil-first-74").length, 67);
+  assert.equal(channels.filter((channel) => channel.sourcePack === "anime-tamil-movies-football-101").length, 82);
+  assert.equal(new Set(channels.map((channel) => channel.id)).size, 220);
+  assert.equal(new Set(channels.map((channel) => channel.watchUrl)).size, 220);
   for (const channel of channels) {
     assert.equal(channel.type, "direct-hls");
     assert.equal(channel.directHls, true);

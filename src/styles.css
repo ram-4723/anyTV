@@ -215,8 +215,22 @@ h1, h2, h3, p { margin-top: 0; }
 .catalogue-search { width: min(42vw, 410px); }
 .channel-filters { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .channel-filters .category-row { margin: 0; flex: 1; }
+.channel-filters { display: grid; gap: 11px; align-items: stretch; }
+.filter-row { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: start; gap: 12px; }
+.filter-label { padding-top: 12px; color: #a99b7d; font-size: 9px; font-weight: 800; letter-spacing: .12em; }
+.filter-row .category-row { display: flex; flex-wrap: wrap; gap: 7px; }
+.channel-filters .filter-chip { min-height: 40px; padding: 0 12px; gap: 8px; border-color: #493a20; border-radius: 9px; color: #ddcfb1; background: #17130d; font-size: 10px; }
+.channel-filters .filter-chip:hover { border-color: #9b7625; color: #fff4d8; background: #211a0e; }
+.channel-filters .filter-chip.selected { border-color: #f8b928; color: #1a1200; background: linear-gradient(135deg, #ffe28e, #edb322); box-shadow: 0 3px 14px #efb32324; }
+.channel-filters .filter-chip small { color: #9e8d67; font-size: 9px; font-weight: 750; }
+.channel-filters .filter-chip.selected small { color: #59400c; }
+.channel-filters .clear-filters { justify-self: end; min-height: 30px; margin: -2px 0 0; padding: 0 9px; border-color: transparent; color: #c2ad7f; background: transparent; font-size: 10px; }
 .channel-live-mark { display: inline-flex; align-items: center; gap: 5px; color: #82cbb0; font-size: 8px; font-weight: 800; letter-spacing: .06em; }
 .channel-live-mark i { width: 5px; height: 5px; }
+.live-player-caption-tools { min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+.live-quality-select { display: inline-flex; align-items: center; gap: 6px; color: #bcae8c; font-size: 10px; }
+.live-quality-select select { min-height: 28px; padding: 0 23px 0 8px; border: 1px solid #514222; border-radius: 7px; color: #f6e5bd; background: #17130d; font-size: 10px; }
+.live-quality-note { color: #9e9275; font-size: 9px; white-space: nowrap; }
 .my-channels-page { min-height: calc(100vh - 155px); padding: 32px 0; }
 .my-channels-heading { margin-bottom: 20px; }
 .my-channels-heading h1 { margin: 0 0 7px; font-size: clamp(28px, 3.5vw, 42px); letter-spacing: -.05em; }
@@ -247,6 +261,13 @@ h1, h2, h3, p { margin-top: 0; }
   .live-player-section { padding: 10px; border-radius: 15px; }
   .live-player video { max-height: 50vh; }
   .channel-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .filter-row { grid-template-columns: 1fr; gap: 5px; }
+  .filter-label { padding-top: 0; }
+  .filter-row .category-row { gap: 6px; }
+  .channel-filters .filter-chip { min-height: 38px; padding: 0 10px; }
+  .live-player-caption-tools { gap: 7px; }
+  .live-quality-select { gap: 4px; }
+  .live-player-caption-tools > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .saved-schedule { grid-template-columns: 76px minmax(0,1fr); gap: 10px; }
   .saved-schedule > img { width: 76px; height: 58px; }
   .saved-schedule li { flex-direction: column; align-items: flex-start; gap: 3px; }

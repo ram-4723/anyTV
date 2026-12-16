@@ -4,12 +4,15 @@ import type { Channel } from "../types";
 
 type Props = { channel: Channel };
 type PlayerState = "loading" | "playing" | "blocked" | "failed";
+type QualityLevel = { height: number; index: number; bitrate: number };
 
 export function LiveHlsPlayer({ channel }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const hlsRef = useRef<Hls | null>(null);
   const [state, setState] = useState<PlayerState>("loading");
   const [attempt, setAttempt] = useState(0);
+  const [qualityLevels, setQualityLevels] = useState<QualityLevel[]>([]);
+  const [qualityChoice, setQualityChoice] = useState("auto");
   const isAutoplayBlocked = (error: unknown) => (error as { name?: string } | null)?.name === "NotAllowedError";
 
   useEffect(() => {
@@ -25,6 +28,8 @@ export function LiveHlsPlayer({ channel }: Props) {
       if (hlsRef.current === hls) hlsRef.current = null;
     };
     setState("loading");
+    setQualityLevels([]);
+    setQualityChoice("auto");
     video.pause();
     video.removeAttribute("src");
     video.load();
@@ -52,7 +57,18 @@ export function LiveHlsPlayer({ channel }: Props) {
         hlsRef.current = hls;
         hls.attachMedia(video);
         hls.on(HlsModule.Events.MEDIA_ATTACHED, () => { if (active) hls?.loadSource(channel.watchUrl); });
-        hls.on(HlsModule.Events.MANIFEST_PARSED, startPlayback);
+        hls.on(HlsModule.Events.MANIFEST_PARSED, () => {
+          if (!active || !hls) return;
+          const bestByHeight = new Map<number, QualityLevel>();
+          hls.levels.forEach((level, index) => {
+            if (!Number.isInteger(level.height) || level.height < 1) return;
+            const option = { height: level.height, index, bitrate: level.bitrate };
+            const current = bestByHeight.get(level.height);
+            if (!current || option.bitrate > current.bitrate) bestByHeight.set(level.height, option);
+          });
+          setQualityLevels([...bestByHeight.values()].sort((a, b) => a.height - b.height));
+          startPlayback();
+        });
         hls.on(HlsModule.Events.ERROR, (_event, data) => {
           if (!active || !data.fatal) return;
           setState("failed");
@@ -80,6 +96,12 @@ export function LiveHlsPlayer({ channel }: Props) {
     catch (error) { setState(isAutoplayBlocked(error) ? "blocked" : "failed"); }
   }
 
+  function changeQuality(value: string) {
+    setQualityChoice(value);
+    const hls = hlsRef.current;
+    if (hls) hls.currentLevel = value === "auto" ? -1 : Number(value);
+  }
+
   return <div className="live-player" data-testid="shared-live-player" data-selected-channel={channel.id} data-source-url={channel.watchUrl} data-player-kind="direct-hls">
     <video ref={videoRef} data-testid="live-video" data-source-url={channel.watchUrl} controls playsInline preload="none" aria-label={`${channel.name} live stream`} poster="/art/brand-gold.png" />
     {state !== "playing" && <div className={`player-overlay player-overlay-${state}`} aria-live="polite">
@@ -87,6 +109,9 @@ export function LiveHlsPlayer({ channel }: Props) {
       {state === "blocked" && <div className="player-overlay-message"><span>{channel.name}</span><button className="player-overlay-button" data-tv-focus="true" data-tv-id="player-play" type="button" onClick={() => void playFromGesture()}>▶ Play</button></div>}
       {state === "failed" && <div className="player-overlay-message"><span>Stream unavailable right now</span><div><button className="player-overlay-button" data-tv-focus="true" data-tv-id="player-retry" type="button" onClick={() => setAttempt((value) => value + 1)}>Retry</button><span className="player-switch-hint">Choose another channel below</span></div></div>}
     </div>}
-    <div className="live-player-caption"><span><i /> Direct HLS</span><span>{channel.name} · {channel.language}</span></div>
+    <div className="live-player-caption"><span><i /> Direct HLS</span><div className="live-player-caption-tools">
+      {qualityLevels.length > 0 ? <label className="live-quality-select">Quality<select aria-label={`${channel.name} playback quality`} value={qualityChoice} onChange={(event) => changeQuality(event.target.value)}><option value="auto">Auto</option>{qualityLevels.map((level) => <option key={level.height} value={level.index}>{level.height}p</option>)}</select></label> : <span className="live-quality-note">Quality: Auto</span>}
+      <span>{channel.name} · {channel.language}</span>
+    </div></div>
   </div>;
 }

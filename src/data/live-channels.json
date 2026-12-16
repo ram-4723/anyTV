@@ -135,7 +135,7 @@
   {
     "id": "zee-comedy-nation",
     "name": "Zee Comedy Nation",
-    "category": "Infotainment",
+    "category": "Comedy",
     "language": "Hindi",
     "type": "direct-hls",
     "directHls": true,
@@ -515,7 +515,7 @@
   {
     "id": "kalaignar-murasu",
     "name": "Kalaignar Murasu",
-    "category": "Infotainment",
+    "category": "Music",
     "language": "Tamil",
     "type": "direct-hls",
     "directHls": true,
@@ -534,7 +534,7 @@
   {
     "id": "isai-aruvi",
     "name": "Isai Aruvi",
-    "category": "Infotainment",
+    "category": "Music",
     "language": "Tamil",
     "type": "direct-hls",
     "directHls": true,
@@ -1066,7 +1066,7 @@
   {
     "id": "7s-music",
     "name": "7S Music",
-    "category": "Infotainment",
+    "category": "Music",
     "language": "Tamil",
     "type": "direct-hls",
     "directHls": true,
@@ -1085,7 +1085,7 @@
   {
     "id": "aaryaa-tv",
     "name": "Aaryaa TV",
-    "category": "Infotainment",
+    "category": "Music",
     "language": "Tamil",
     "type": "direct-hls",
     "directHls": true,
@@ -2054,7 +2054,7 @@
   {
     "id": "30a-ridiculous-tv",
     "name": "30A Ridiculous TV",
-    "category": "Infotainment",
+    "category": "Comedy",
     "language": "English",
     "type": "direct-hls",
     "directHls": true,
@@ -2073,7 +2073,7 @@
   {
     "id": "afv",
     "name": "AFV",
-    "category": "Infotainment",
+    "category": "Comedy",
     "language": "English",
     "type": "direct-hls",
     "directHls": true,
@@ -2092,7 +2092,7 @@
   {
     "id": "camera-smile-tv",
     "name": "Camera Smile TV",
-    "category": "Infotainment",
+    "category": "Comedy",
     "language": "English",
     "type": "direct-hls",
     "directHls": true,
@@ -2111,7 +2111,7 @@
   {
     "id": "comedy-tv",
     "name": "Comedy.TV",
-    "category": "Infotainment",
+    "category": "Comedy",
     "language": "English",
     "type": "direct-hls",
     "directHls": true,
@@ -2130,7 +2130,7 @@
   {
     "id": "dry-bar-comedy",
     "name": "Dry Bar Comedy+",
-    "category": "Infotainment",
+    "category": "Comedy",
     "language": "English",
     "type": "direct-hls",
     "directHls": true,
@@ -2149,7 +2149,7 @@
   {
     "id": "failarmy",
     "name": "FailArmy",
-    "category": "Infotainment",
+    "category": "Comedy",
     "language": "English",
     "type": "direct-hls",
     "directHls": true,
@@ -2168,7 +2168,7 @@
   {
     "id": "cgtn-documentary",
     "name": "CGTN Documentary",
-    "category": "Infotainment",
+    "category": "Documentaries",
     "language": "English",
     "type": "direct-hls",
     "directHls": true,
@@ -2187,7 +2187,7 @@
   {
     "id": "history-tv18-english-fast",
     "name": "History TV18 English FAST",
-    "category": "Infotainment",
+    "category": "Documentaries",
     "language": "English",
     "type": "direct-hls",
     "directHls": true,
@@ -2206,7 +2206,7 @@
   {
     "id": "bloomberg-originals",
     "name": "Bloomberg Originals",
-    "category": "Infotainment",
+    "category": "Documentaries",
     "language": "English",
     "type": "direct-hls",
     "directHls": true,
@@ -2225,7 +2225,7 @@
   {
     "id": "china-travel",
     "name": "China Travel",
-    "category": "Infotainment",
+    "category": "Travel",
     "language": "English",
     "type": "direct-hls",
     "directHls": true,
@@ -2263,7 +2263,7 @@
   {
     "id": "travelxp",
     "name": "Travelxp",
-    "category": "Infotainment",
+    "category": "Travel",
     "language": "Multiple",
     "type": "direct-hls",
     "directHls": true,
@@ -2377,7 +2377,7 @@
   {
     "id": "tunes-6-music",
     "name": "Tunes 6 Music",
-    "category": "Infotainment",
+    "category": "Music",
     "language": "Multiple",
     "type": "direct-hls",
     "directHls": true,
@@ -2396,7 +2396,7 @@
   {
     "id": "ultimate-tv",
     "name": "Ultimate TV",
-    "category": "Infotainment",
+    "category": "Music",
     "language": "Tamil",
     "type": "direct-hls",
     "directHls": true,
@@ -2415,7 +2415,7 @@
   {
     "id": "vaanavil-tv",
     "name": "Vaanavil TV",
-    "category": "Infotainment",
+    "category": "Music",
     "language": "Tamil",
     "type": "direct-hls",
     "directHls": true,
@@ -2434,7 +2434,7 @@
   {
     "id": "siti-cable-folk",
     "name": "Siti Cable Folk",
-    "category": "Infotainment",
+    "category": "Music",
     "language": "Multiple",
     "type": "direct-hls",
     "directHls": true,
@@ -2738,7 +2738,7 @@
   {
     "id": "30atv-funny-videos",
     "name": "30ATV Funny Videos",
-    "category": "Infotainment",
+    "category": "Comedy",
     "language": "English",
     "type": "direct-hls",
     "directHls": true,
@@ -2757,7 +2757,7 @@
   {
     "id": "comedy-classics",
     "name": "Comedy Classics",
-    "category": "Infotainment",
+    "category": "Comedy",
     "language": "English",
     "type": "direct-hls",
     "directHls": true,
@@ -2776,7 +2776,7 @@
   {
     "id": "comedy-dynamics",
     "name": "Comedy Dynamics",
-    "category": "Infotainment",
+    "category": "Comedy",
     "language": "Multiple",
     "type": "direct-hls",
     "directHls": true,
@@ -2795,7 +2795,7 @@
   {
     "id": "nbc-comedy-vault",
     "name": "NBC Comedy Vault",
-    "category": "Infotainment",
+    "category": "Comedy",
     "language": "Multiple",
     "type": "direct-hls",
     "directHls": true,
@@ -2814,7 +2814,7 @@
   {
     "id": "rifftrax",
     "name": "RiffTrax",
-    "category": "Infotainment",
+    "category": "Comedy",
     "language": "Multiple",
     "type": "direct-hls",
     "directHls": true,
@@ -2833,7 +2833,7 @@
   {
     "id": "atlas",
     "name": "Atlas",
-    "category": "Infotainment",
+    "category": "Documentaries",
     "language": "Multiple",
     "type": "direct-hls",
     "directHls": true,
@@ -2852,7 +2852,7 @@
   {
     "id": "documentary",
     "name": "Documentary+",
-    "category": "Infotainment",
+    "category": "Documentaries",
     "language": "Multiple",
     "type": "direct-hls",
     "directHls": true,
@@ -2871,7 +2871,7 @@
   {
     "id": "love-pets",
     "name": "Love Pets",
-    "category": "Infotainment",
+    "category": "Documentaries",
     "language": "Multiple",
     "type": "direct-hls",
     "directHls": true,
@@ -3726,7 +3726,7 @@
   {
     "id": "30atv-music-videos",
     "name": "30ATV Music Videos",
-    "category": "Infotainment",
+    "category": "Music",
     "language": "English",
     "type": "direct-hls",
     "directHls": true,
@@ -3745,7 +3745,7 @@
   {
     "id": "stingray-naturescape",
     "name": "Stingray Naturescape",
-    "category": "Infotainment",
+    "category": "Music",
     "language": "Multiple",
     "type": "direct-hls",
     "directHls": true,
@@ -4163,7 +4163,7 @@
   {
     "id": "dronetv",
     "name": "DroneTV",
-    "category": "Infotainment",
+    "category": "Travel",
     "language": "Multiple",
     "type": "direct-hls",
     "directHls": true,
@@ -4334,7 +4334,7 @@
   {
     "id": "hindi-9xm",
     "name": "9XM",
-    "category": "Infotainment",
+    "category": "Music",
     "language": "Hindi",
     "type": "direct-hls",
     "directHls": true,
@@ -4353,7 +4353,7 @@
   {
     "id": "hindi-b4u-music",
     "name": "B4U Music",
-    "category": "Infotainment",
+    "category": "Music",
     "language": "Hindi",
     "type": "direct-hls",
     "directHls": true,
@@ -4391,7 +4391,7 @@
   {
     "id": "hindi-epic-tv",
     "name": "Epic TV",
-    "category": "Infotainment",
+    "category": "Documentaries",
     "language": "Hindi",
     "type": "direct-hls",
     "directHls": true,

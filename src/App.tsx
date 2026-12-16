@@ -9,7 +9,7 @@ import type { Category, Channel, Language } from "./types";
 
 const channels = liveData as Channel[];
 const aliases = aliasesData as Record<string, string>;
-const categories: Array<"All" | Category> = ["All", "News", "Cartoons", "Sports", "Infotainment", "Movies"];
+const categories: Array<"All" | Category> = ["All", "News", "Music", "Comedy", "Infotainment", "Cartoons", "Sports", "Movies", "Documentaries", "Travel"];
 const languages: Array<"All" | Language> = ["All", "Tamil", "Hindi", "English", "Multiple"];
 const FAVORITES_KEY = "anytv:favorites:v1";
 const LAST_SELECTION_KEY = "anytv:last-selection:v1";
@@ -62,6 +62,9 @@ function App() {
   const previousMode = useRef(mode);
   const schedules = useMemo(() => [...DEMO_CHANNELS, ...customChannels], [customChannels]);
   const selectedChannel = channels.find((channel) => channel.id === canonicalId(selection)) || channels[0];
+  const pageChannels = useMemo(() => page === "favorites" ? channels.filter((channel) => favorites.includes(channel.id)) : channels, [favorites, page]);
+  const categoryCounts = useMemo(() => new Map(categories.map((item) => [item, item === "All" ? pageChannels.length : pageChannels.filter((channel) => channel.category === item).length])), [pageChannels]);
+  const languageCounts = useMemo(() => new Map(languages.map((item) => [item, item === "All" ? pageChannels.length : pageChannels.filter((channel) => channel.language === item).length])), [pageChannels]);
 
   useEffect(() => { try { localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites)); } catch { /* Storage may be disabled. */ } }, [favorites]);
   useEffect(() => { try { localStorage.setItem(LAST_SELECTION_KEY, selectedChannel.id); } catch { /* Storage may be disabled. */ } }, [selectedChannel.id]);
@@ -84,12 +87,11 @@ function App() {
 
   const shownChannels = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
-    return channels.filter((channel) => {
-      const favoriteMatch = page !== "favorites" || favorites.includes(channel.id);
-      return favoriteMatch && (!query || `${channel.name} ${channel.language} ${channel.category}`.toLocaleLowerCase().includes(query)) &&
+    return pageChannels.filter((channel) => {
+      return (!query || `${channel.name} ${channel.language} ${channel.category}`.toLocaleLowerCase().includes(query)) &&
         (category === "All" || channel.category === category) && (language === "All" || channel.language === language);
     });
-  }, [search, category, language, favorites, page]);
+  }, [search, category, language, pageChannels]);
 
   function toggleFavorite(id: string) {
     const resolved = canonicalId(id);
@@ -138,11 +140,11 @@ function App() {
         <div className="catalogue-head"><div><p className="eyebrow">{page === "favorites" ? "YOUR PICKS" : "CHANNELS"}</p><h2>{page === "favorites" ? "Favorites" : "Find a channel"}<span>{shownChannels.length}</span></h2></div>
           <label className="search-box catalogue-search"><img src="/icons/search.svg" alt="" /><input ref={searchRef} value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search channels, language, genre" aria-label="Search channels" /><kbd>/</kbd></label>
         </div>
-        <div className="filter-block"><div className="channel-filters" role="group" aria-label="Filter channels">
-          <div className="category-row">{categories.map((item) => <button key={item} className={`filter-chip ${category === item ? "selected" : ""}`} aria-pressed={category === item} onClick={() => setCategory(item)} type="button">{item}</button>)}</div>
-          <label className="select-filter">Language<select value={language} onChange={(event) => setLanguage(event.target.value as "All" | Language)}>{languages.map((item) => <option key={item}>{item}</option>)}</select></label>
+        <div className="filter-block channel-filters">
+          <div className="filter-row" role="group" aria-label="Filter by genre"><span className="filter-label">GENRE</span><div className="category-row">{categories.map((item) => <button key={item} className={`filter-chip ${category === item ? "selected" : ""}`} aria-pressed={category === item} onClick={() => setCategory(item)} type="button"><span>{item === "All" ? "All genres" : item}</span><small>{categoryCounts.get(item) ?? 0}</small></button>)}</div></div>
+          <div className="filter-row" role="group" aria-label="Filter by language"><span className="filter-label">LANGUAGE</span><div className="category-row">{languages.map((item) => <button key={item} className={`filter-chip ${language === item ? "selected" : ""}`} aria-pressed={language === item} onClick={() => setLanguage(item)} type="button"><span>{item === "All" ? "All languages" : item}</span><small>{languageCounts.get(item) ?? 0}</small></button>)}</div></div>
           {(category !== "All" || language !== "All" || search) && <button className="clear-filters" type="button" onClick={() => { setCategory("All"); setLanguage("All"); setSearch(""); }}>Clear filters</button>}
-        </div></div>
+        </div>
         {shownChannels.length ? <div className="channel-grid">{shownChannels.map((channel) => <ChannelCard key={channel.id} channel={channel} selected={selectedChannel.id === channel.id} favorite={favorites.includes(channel.id)} onSelect={() => selectChannel(channel.id)} onToggleFavorite={() => toggleFavorite(channel.id)} />)}</div> : <div className="empty-state"><h3>{page === "favorites" && !favorites.some(isLiveId) ? "No favorites yet" : "No channels match"}</h3><p>{page === "favorites" && !favorites.some(isLiveId) ? "Save a channel with the star to find it here." : "Try a different search or filter."}</p><button className="secondary-action" type="button" onClick={() => { setCategory("All"); setLanguage("All"); setSearch(""); if (page === "favorites") setPage("live"); }}>Browse Live TV</button></div>}
       </section>
     </main> : <main className="my-channels-page">

@@ -34,6 +34,10 @@ function normalizedName(name) {
 function mappedCategory(value) {
   const category = value.toLocaleLowerCase("en");
   if (category.includes("news")) return "News";
+  if (category.includes("music")) return "Music";
+  if (category.includes("comedy")) return "Comedy";
+  if (category.includes("document")) return "Documentaries";
+  if (category.includes("travel")) return "Travel";
   if (["cartoon", "kid", "anime", "animation"].some((word) => category.includes(word))) return "Cartoons";
   if (["sport", "football", "motor"].some((word) => category.includes(word))) return "Sports";
   if (["movie", "film"].some((word) => category.includes(word))) return "Movies";
@@ -61,9 +65,13 @@ async function artworkFor(source, category) {
   }
   const categoryArt = {
     News: "/art/news.svg",
+    Music: "/art/science.svg",
+    Comedy: "/art/science.svg",
     Cartoons: "/art/kids.svg",
     Sports: "/art/sports.svg",
     Movies: "/art/movies.svg",
+    Documentaries: "/art/science.svg",
+    Travel: "/art/science.svg",
     Infotainment: "/art/science.svg",
   }[category];
   return { art: categoryArt, badgeArt: null };

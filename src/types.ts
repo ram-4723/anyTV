@@ -1,5 +1,5 @@
 export type ChannelType = "direct-hls";
-export type Category = "News" | "Cartoons" | "Sports" | "Infotainment" | "Movies";
+export type Category = "News" | "Music" | "Comedy" | "Infotainment" | "Cartoons" | "Sports" | "Movies" | "Documentaries" | "Travel";
 export type Language = "Tamil" | "Hindi" | "English" | "Multiple";
 
 export interface Channel {
